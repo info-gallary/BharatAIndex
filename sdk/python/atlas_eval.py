@@ -22,10 +22,41 @@ import json
 import socketserver
 import threading
 import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler
 from typing import Any, Callable, Dict, List, Optional
+
+__version__ = "0.1.0"
+
+_ATLAS_HINT = (
+    "Is Atlas running? Start it with `npm run dev` (http://localhost:3000) or "
+    "`docker run -p 3000:3000 bharat-ai-index`, then pass base_url=…"
+)
+
+
+def _post_json(url: str, payload: dict, timeout: int = 120) -> dict:
+    """POST JSON with friendly errors for the common 'server not running' case."""
+    req = urllib.request.Request(
+        url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "ignore")[:300]
+        raise RuntimeError(f"Atlas error HTTP {e.code} at {url}: {detail}") from None
+    except urllib.error.URLError as e:
+        raise RuntimeError(f"Could not reach Atlas at {url}. {_ATLAS_HINT} (reason: {e.reason})") from None
+
+
+def check(base_url: str = "http://localhost:3000") -> dict:
+    """Preflight: return Atlas /api/health, or raise a friendly error if unreachable."""
+    try:
+        with urllib.request.urlopen(f"{base_url.rstrip('/')}/api/health", timeout=10) as r:
+            return json.loads(r.read())
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError(f"Atlas not reachable at {base_url}. {_ATLAS_HINT} ({e})") from None
 
 Context = Dict[str, Any]
 Action = Dict[str, Any]
@@ -64,14 +95,11 @@ def evaluate_agent(
     thread.start()
     try:
         agent_url = f"http://127.0.0.1:{port}/act"
-        body = json.dumps({"agentUrl": agent_url, "agentLabel": label}).encode()
-        req = urllib.request.Request(
+        out = _post_json(
             f"{base_url.rstrip('/')}/api/agent/run",
-            data=body,
-            headers={"Content-Type": "application/json"},
+            {"agentUrl": agent_url, "agentLabel": label},
+            timeout=timeout,
         )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            out = json.loads(resp.read())
         return out.get("run", out)
     finally:
         httpd.shutdown()
@@ -143,15 +171,11 @@ class AccuracyEval:
 
     def run(self, print_results: bool = False) -> AccuracyResult:
         output = _agent_output(self.agent, self.input)
-        body = json.dumps({
+        j = _post_json(f"{self.base_url}/api/eval/judge", {
             "input": self.input, "output": output,
             "expected": self.expected_output or "",
             "guidelines": self.guidelines or "", "threshold": self.threshold,
-        }).encode()
-        req = urllib.request.Request(
-            f"{self.base_url}/api/eval/judge", data=body, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            j = json.loads(resp.read())
+        }, timeout=120)
         res = AccuracyResult(float(j.get("score", 0)), bool(j.get("passed", False)),
                              str(j.get("reason", "")), output)
         if print_results:

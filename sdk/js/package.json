@@ -1,0 +1,21 @@
+{
+  "name": "atlas-eval",
+  "version": "0.1.0",
+  "description": "Evaluate your AI agent or LLM/SLM on the Bharat AI Index / Atlas Agent Arena.",
+  "type": "module",
+  "main": "atlas-eval.mjs",
+  "exports": {
+    ".": "./atlas-eval.mjs"
+  },
+  "files": ["atlas-eval.mjs", "README.md"],
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["llm", "agent", "evaluation", "benchmark", "agno", "langchain", "langgraph"],
+  "license": "MIT",
+  "author": "Atlas AI Labs",
+  "homepage": "https://github.com/atlas-ai-labs/bharat-ai-index"
+}

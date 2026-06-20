@@ -192,8 +192,9 @@ export default function DocsPage() {
               />
             </div>
             <p className="mt-3 text-sm text-slate-600">
-              Full runnable examples (incl. LangChain): <code>sdk/python/</code>, <code>sdk/js/</code>,
-              and <code>sdk/README.md</code>.
+              Install (until published to PyPI/npm): <code>pip install -e sdk/python</code> · JS from{" "}
+              <code>sdk/js/</code> (Node 18+). Full runnable examples (incl. LangChain) in{" "}
+              <code>sdk/</code>; the SDK needs a running Atlas instance (and a judge model for accuracy).
             </p>
           </Section>
 

@@ -18,6 +18,37 @@
  */
 import http from "node:http";
 
+export const VERSION = "0.1.0";
+
+const ATLAS_HINT =
+  "Is Atlas running? Start it with `npm run dev` (http://localhost:3000) or `docker run -p 3000:3000 bharat-ai-index`, then pass baseUrl.";
+
+async function postJson(url, body) {
+  let r;
+  try {
+    r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    throw new Error(`Could not reach Atlas at ${url}. ${ATLAS_HINT} (${String(e)})`);
+  }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || j.error || `Atlas error HTTP ${r.status} at ${url}`);
+  return j;
+}
+
+/** Preflight: return Atlas /api/health, or throw a friendly error. */
+export async function check(baseUrl = "http://localhost:3000") {
+  try {
+    const r = await fetch(`${baseUrl.replace(/\/$/, "")}/api/health`);
+    return await r.json();
+  } catch (e) {
+    throw new Error(`Atlas not reachable at ${baseUrl}. ${ATLAS_HINT} (${String(e)})`);
+  }
+}
+
 /**
  * @param {(ctx: object) => (object | Promise<object>)} decide  returns the next action
  * @param {{ baseUrl?: string, label?: string }} [opts]
@@ -47,13 +78,10 @@ export async function evaluateAgent(decide, opts = {}) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
   try {
-    const r = await fetch(`${baseUrl}/api/agent/run`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ agentUrl: `http://127.0.0.1:${port}/act`, agentLabel: label }),
+    const json = await postJson(`${baseUrl}/api/agent/run`, {
+      agentUrl: `http://127.0.0.1:${port}/act`,
+      agentLabel: label,
     });
-    const json = await r.json();
-    if (!r.ok) throw new Error(json.message || json.error || `HTTP ${r.status}`);
     return json.run ?? json;
   } finally {
     server.close();
@@ -75,19 +103,13 @@ export async function evaluateAgent(decide, opts = {}) {
 export async function accuracyEval(cfg) {
   const baseUrl = (cfg.baseUrl || "http://localhost:3000").replace(/\/$/, "");
   const output = String(await cfg.agent(cfg.input));
-  const r = await fetch(`${baseUrl}/api/eval/judge`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      input: cfg.input,
-      output,
-      expected: cfg.expected,
-      guidelines: cfg.guidelines,
-      threshold: cfg.threshold ?? 7,
-    }),
+  const j = await postJson(`${baseUrl}/api/eval/judge`, {
+    input: cfg.input,
+    output,
+    expected: cfg.expected,
+    guidelines: cfg.guidelines,
+    threshold: cfg.threshold ?? 7,
   });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.message || j.error || `HTTP ${r.status}`);
   return { ...j, output };
 }
 
