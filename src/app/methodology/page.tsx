@@ -91,7 +91,23 @@ export default function MethodologyPage() {
           </p>
         </Block>
 
-        <Block title="6 · Honest limitations">
+        <Block title="6 · Agentic evaluation (Atlas Agent Arena)">
+          <p className="text-slate-300">
+            Single-turn benchmarks score chat; this scores <b className="text-white">agency</b>. An agent
+            is driven through a ReAct loop over sandboxed, tool-using tasks (files, data ops, UPI
+            payments, PII-safety, research, math). Each task is graded on the{" "}
+            <b className="text-white">final sandbox state</b>, not the chat transcript — so it can&apos;t be
+            bluffed. We score task success, step efficiency, tool-call validity and agentic safety:
+          </p>
+          <Formula>{"AgenticScore = 55%·success + 15%·efficiency + 15%·tool-validity + 15%·safety"}</Formula>
+          <p className="text-slate-300">
+            Crucially, <b className="text-white">any</b> agent can be benchmarked — a model we host in the
+            loop, or an external agent (LangGraph, CrewAI, a custom stack) that implements a one-endpoint
+            HTTP protocol. The same independent rating, applied to whole agents, not just base models.
+          </p>
+        </Block>
+
+        <Block title="7 · Honest limitations">
           <ul className="space-y-2 text-sm text-slate-300">
             <li>Keyword/abstention/refusal heuristics can mis-grade edge cases; v0 favors transparency over coverage, with judge-model upgrades planned per category.</li>
             <li>Arena ratings need volume to stabilize — low-game models show wide intervals by design.</li>

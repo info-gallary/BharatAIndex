@@ -203,6 +203,7 @@ export interface DbShape {
   ratings: Record<string, Rating>;
   runs: BenchmarkRun[];
   itemScores: ItemScore[];
+  agentRuns: import("./agent/types").AgentRun[];
   meta: { seededAt: number; datasetVersion: string };
 }
 

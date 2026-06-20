@@ -9,6 +9,7 @@ import type {
   Rating,
   Vote,
 } from "../types";
+import type { AgentRun } from "../agent/types";
 import { MODELS } from "./models";
 import { computeRatings } from "../elo";
 import { DATASET_VERSION } from "../benchmark/dataset";
@@ -32,6 +33,7 @@ function emptyDb(): DbShape {
     ratings: {},
     runs: [],
     itemScores: [],
+    agentRuns: [],
     meta: { seededAt: Date.now(), datasetVersion: DATASET_VERSION },
   };
 }
@@ -46,6 +48,8 @@ function read(): DbShape {
       const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")) as DbShape;
       // Always refresh the model registry from code (source of truth).
       parsed.models = MODELS;
+      // Forward-compat default for stores written before agent runs existed.
+      if (!parsed.agentRuns) parsed.agentRuns = [];
       g.__bai_db = parsed;
       return parsed;
     }
@@ -127,6 +131,28 @@ export function saveBenchmarkRun(run: BenchmarkRun, scores: ItemScore[]): void {
   // keep only most recent 200 item scores per model to bound file size
   db.itemScores.push(...scores);
   write(db);
+}
+
+export function saveAgentRun(run: AgentRun): void {
+  const db = read();
+  // Persist a slim copy (drop transcripts) to bound file size; the live API
+  // response still returns full transcripts to the caller.
+  const slim: AgentRun = {
+    ...run,
+    results: run.results.map((r) => ({ ...r, transcript: [] })),
+  };
+  db.agentRuns.push(slim);
+  write(db);
+}
+
+export function getLatestAgentRun(subjectId: string): AgentRun | null {
+  const runs = read().agentRuns.filter((r) => r.subjectId === subjectId);
+  if (runs.length === 0) return null;
+  return runs.reduce((a, b) => (a.createdAt >= b.createdAt ? a : b));
+}
+
+export function getAgentRuns(): AgentRun[] {
+  return read().agentRuns;
 }
 
 export function resetAll(): void {
