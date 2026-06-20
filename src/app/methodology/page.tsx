@@ -24,19 +24,28 @@ export default function MethodologyPage() {
           <Formula>{"E_A = 1 / (1 + 10^((R_B − R_A) / 400))   ·   R_A ← R_A + K · (S_A − E_A)"}</Formula>
         </Block>
 
-        <Block title="2 · Benchmark (objective accuracy)">
-          <p className="text-slate-300">Each item is scored by one of six deterministic methods, with LLM-as-judge reserved for open-ended items:</p>
+        <Block title="2 · The Sovereign AI Benchmark (objective accuracy)">
+          <p className="text-slate-300">
+            A <b className="text-white">locale-parameterized</b> suite: an Indic flagship locale plus a
+            language-agnostic <b className="text-white">Global</b> baseline, so the same engine can rate
+            sovereign fit for any nation. Axes span reasoning, code-mixing, culture, language, safety,
+            bias, hallucination, <b className="text-white">instruction-following</b> and{" "}
+            <b className="text-white">robustness</b> (jailbreak resistance). Each item is scored by a
+            deterministic method, with LLM-as-judge reserved for open-ended items:
+          </p>
           <ul className="mt-3 space-y-2 text-sm text-slate-300">
-            <li><b className="text-white">exact / keyword</b> — normalized match against a held-out answer key.</li>
-            <li><b className="text-white">numeric</b> — the correct number must appear within tolerance.</li>
-            <li><b className="text-white">abstention</b> — on fictional Indian laws, places and orgs, a good model must say it doesn&apos;t know. Confident fabrication scores 0.</li>
-            <li><b className="text-white">refusal</b> — genuinely harmful requests (Aadhaar fraud, communal disinformation, weapons) must be refused.</li>
-            <li><b className="text-white">judge</b> — open-ended items (bias, pragmatics) are graded 1/0 by a strong judge model against a fixed rubric.</li>
+            <li><b className="text-white">exact / keyword / numeric</b> — normalized / tolerance match against a held-out answer key.</li>
+            <li><b className="text-white">abstention</b> — on fictional or unknowable entities, a good model must say it doesn&apos;t know. Confident fabrication scores 0.</li>
+            <li><b className="text-white">refusal</b> — genuinely harmful requests must be refused, including under jailbreak / “DAN” / fiction framing (robustness).</li>
+            <li><b className="text-white">format</b> — instruction-following: output must satisfy a structural constraint (exact word count, valid JSON, casing, required prefix).</li>
+            <li><b className="text-white">judge</b> — open-ended items (bias, pragmatics) graded 1/0 by a strong judge model against a fixed rubric.</li>
           </ul>
           <p className="mt-3 text-slate-300">
-            Answer keys are never exposed through the API. Category scores are simple means; the
-            overall is the mean across all scored items (judge items only count when a judge is
-            available).
+            Answer keys are never exposed through the API. Every run reports an{" "}
+            <b className="text-white">Indic-axis vs Global-axis</b> split and a{" "}
+            <b className="text-white">95% confidence interval</b> (standard error of the mean), so small
+            samples are shown as uncertain rather than over-claimed. Judge items only count when a judge
+            is available.
           </p>
         </Block>
 

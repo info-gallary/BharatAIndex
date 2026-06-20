@@ -5,6 +5,8 @@ import type {
   CategoryScore,
   ChatMessage,
   ItemScore,
+  Locale,
+  LocaleScore,
   ModelRecord,
 } from "../types";
 import { generate, isRoutable } from "../providers";
@@ -56,7 +58,7 @@ export async function runBenchmark(
 ): Promise<RunResult> {
   const judgeModel = opts?.judgeModel ?? getJudgeModel();
   const concurrency = opts?.concurrency ?? 4;
-  const dynamicCount = opts?.dynamicCount ?? 8;
+  const dynamicCount = opts?.dynamicCount ?? 10;
   // Append freshly-generated, contamination-resistant items to every run.
   const dynamic = dynamicCount > 0 ? generateDynamicItems(dynamicCount, opts?.seed) : [];
   const items = [...baseItems, ...dynamic];
@@ -100,6 +102,15 @@ export async function runBenchmark(
 
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
 
+  // standard error of the mean for a 0/1 score array
+  const sem = (arr: number[]): number => {
+    if (arr.length === 0) return 0;
+    const p = arr.reduce((a, b) => a + b, 0) / arr.length;
+    return Math.sqrt((p * (1 - p)) / arr.length);
+  };
+  const mean = (arr: number[]): number => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+
   // aggregate by category
   const byCat = new Map<string, number[]>();
   for (const s of scores) {
@@ -109,20 +120,37 @@ export async function runBenchmark(
   }
   const categories: CategoryScore[] = Array.from(byCat.entries()).map(([category, arr]) => ({
     category: category as CategoryScore["category"],
-    score: arr.reduce((a, b) => a + b, 0) / arr.length,
+    score: mean(arr),
+    count: arr.length,
+    stderr: sem(arr),
+  }));
+
+  // aggregate by locale (Indic vs Global axis) — the framework's "any nation" view
+  const localeOf = new Map<string, Locale>(items.map((it) => [it.id, it.locale ?? "IN"]));
+  const byLocale = new Map<Locale, number[]>();
+  for (const s of scores) {
+    const loc = localeOf.get(s.itemId) ?? "IN";
+    const arr = byLocale.get(loc) || [];
+    arr.push(s.score);
+    byLocale.set(loc, arr);
+  }
+  const locales: LocaleScore[] = Array.from(byLocale.entries()).map(([locale, arr]) => ({
+    locale,
+    score: r1(mean(arr) * 100),
     count: arr.length,
   }));
 
-  const overall =
-    scores.length === 0
-      ? 0
-      : Math.round((scores.reduce((a, s) => a + s.score, 0) / scores.length) * 1000) / 10;
+  const allScores = scores.map((s) => s.score);
+  const overall = r1(mean(allScores) * 100);
+  const overallStderr = r1(sem(allScores) * 100);
 
   const run: BenchmarkRun = {
     id: id("run"),
     modelId: model.id,
     overall,
+    overallStderr,
     categories,
+    locales,
     itemCount: scores.length,
     dynamicCount: dynamic.length,
     createdAt: Date.now(),

@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx --test test/elo.test.ts test/scoring.test.ts"
+    "test": "node --import tsx --test test/elo.test.ts test/scoring.test.ts test/dynamic.test.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

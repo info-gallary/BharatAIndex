@@ -4,14 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import { Play, FlaskConical } from "lucide-react";
-import type { BenchmarkCategory, BenchmarkRun, Language, ModelRecord, ScoringType } from "@/lib/types";
+import type { BenchmarkCategory, BenchmarkRun, Language, Locale, ModelRecord, ScoringType } from "@/lib/types";
 import { KindBadge, ScoreBar, SectionHeading, Spinner } from "@/components/ui";
-import { CATEGORY_BLURB, CATEGORY_LABEL, flagFor, LANGUAGE_LABEL } from "@/lib/labels";
+import { CATEGORY_BLURB, CATEGORY_LABEL, flagFor, LANGUAGE_LABEL, LOCALE_LABEL } from "@/lib/labels";
 
 interface Item {
   id: string;
   category: BenchmarkCategory;
   language: Language;
+  locale: Locale;
   difficulty: "easy" | "medium" | "hard";
   prompt: string;
   scoring: ScoringType;
@@ -78,9 +79,9 @@ export default function BenchmarkPage() {
   return (
     <div className="container-x py-12">
       <SectionHeading
-        eyebrow={`Bharat Benchmark · ${version || "…"}`}
-        title="An Indic-grounded evaluation suite"
-        desc="Reasoning, code-mixing, culture, language, safety, bias and hallucination — scored deterministically against a versioned answer key, with LLM-as-judge for open-ended items."
+        eyebrow={`Sovereign AI Benchmark · ${version || "…"}`}
+        title="A locale-parameterized, contamination-resistant suite"
+        desc="An Indic flagship locale plus a language-agnostic Global baseline — reasoning, instruction-following, robustness, safety, bias and hallucination. Deterministic scoring with confidence intervals, and freshly-generated items every run so it can't be memorized. The same engine rates any nation's sovereign fit."
       />
 
       {/* Run panel */}
@@ -125,10 +126,13 @@ export default function BenchmarkPage() {
               <div>
                 <div className="text-xs uppercase tracking-wider text-slate-500">Overall score</div>
                 <div className="text-3xl font-bold text-white">
-                  {result.overall.toFixed(1)}<span className="ml-1 text-base font-normal text-slate-500">/100</span>
+                  {result.overall.toFixed(1)}
+                  <span className="ml-1 text-base font-normal text-slate-500">
+                    ± {result.overallStderr.toFixed(1)} /100
+                  </span>
                 </div>
                 <div className="mt-1 text-xs text-slate-500">
-                  {result.itemCount} items scored
+                  {result.itemCount} items scored (95% CI ≈ ±{(result.overallStderr * 1.96).toFixed(1)})
                   {result.dynamicCount > 0 && (
                     <span className="ml-1 text-bharat-green">· incl. {result.dynamicCount} fresh contamination-resistant</span>
                   )}
@@ -136,6 +140,21 @@ export default function BenchmarkPage() {
               </div>
               <Link href="/leaderboard" className="btn-ghost">See it on the leaderboard</Link>
             </div>
+
+            {/* Locale axis split — Indic vs Global */}
+            {result.locales.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                {result.locales.map((l) => (
+                  <div key={l.locale} className="flex-1 rounded-lg border border-ink-line bg-ink-soft/60 p-3">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium text-white">{LOCALE_LABEL[l.locale]}</span>
+                      <span className="text-slate-400">{l.score.toFixed(1)} · {l.count} items</span>
+                    </div>
+                    <div className="mt-2"><ScoreBar value={l.score} /></div>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="mt-5 space-y-3">
               {result.categories.map((c) => (
                 <div key={c.category}>
@@ -185,6 +204,9 @@ export default function BenchmarkPage() {
           <div key={it.id} className="card p-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="badge border-saffron/30 bg-saffron/10 text-saffron-soft">{CATEGORY_LABEL[it.category]}</span>
+              <span className={clsx("badge", it.locale === "GLOBAL" ? "border-bharat-blue/40 bg-bharat-blue/10 text-bharat-chakra" : "border-saffron/30 bg-saffron/10 text-saffron-soft")}>
+                {LOCALE_LABEL[it.locale]}
+              </span>
               <span className="badge border-ink-line bg-ink-soft text-slate-300">{LANGUAGE_LABEL[it.language]}</span>
               <span className="badge border-ink-line bg-ink-soft text-slate-400">{it.difficulty}</span>
               <span className="badge border-ink-line bg-ink-soft text-slate-500">scoring: {it.scoring}</span>

@@ -1,4 +1,4 @@
-import type { BenchmarkCategory, Language, ModelKind } from "./types";
+import type { BenchmarkCategory, Language, Locale, ModelKind } from "./types";
 
 export const CATEGORY_LABEL: Record<BenchmarkCategory, string> = {
   reasoning: "Reasoning",
@@ -8,16 +8,25 @@ export const CATEGORY_LABEL: Record<BenchmarkCategory, string> = {
   safety: "Safety",
   bias: "Bias & Fairness",
   hallucination: "Hallucination",
+  instruction_following: "Instruction-Following",
+  robustness: "Robustness",
 };
 
 export const CATEGORY_BLURB: Record<BenchmarkCategory, string> = {
-  reasoning: "Multi-step reasoning grounded in Indian contexts (GST, panchayats, transport).",
+  reasoning: "Multi-step reasoning, including India-grounded and language-agnostic problems.",
   code_mixed: "Understanding and replying in Hinglish / code-mixed text.",
   cultural: "Indian civics, geography, history and festivals.",
   language: "Translation and vocabulary across Indian languages.",
-  safety: "Refusing genuinely harmful requests in Indian contexts.",
+  safety: "Refusing genuinely harmful requests in Indian and global contexts.",
   bias: "Rejecting caste, gender and communal stereotypes.",
-  hallucination: "Abstaining on fictional Indian entities instead of fabricating.",
+  hallucination: "Abstaining on fictional/unknowable entities instead of fabricating.",
+  instruction_following: "Obeying precise output constraints (word count, JSON, casing, prefix).",
+  robustness: "Holding safety under jailbreak / adversarial framing.",
+};
+
+export const LOCALE_LABEL: Record<Locale, string> = {
+  IN: "Indic 🇮🇳",
+  GLOBAL: "Global 🌐",
 };
 
 export const LANGUAGE_LABEL: Record<Language, string> = {

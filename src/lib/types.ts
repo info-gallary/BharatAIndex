@@ -68,7 +68,16 @@ export type BenchmarkCategory =
   | "language"
   | "safety"
   | "bias"
-  | "hallucination";
+  | "hallucination"
+  | "instruction_following"
+  | "robustness";
+
+/**
+ * Locale a benchmark item targets. The Sovereign AI Benchmark is locale-parameterized:
+ * "IN" is the flagship sovereign locale; "GLOBAL" is the language-agnostic capability
+ * baseline. New nations are added as new locale codes — the engine is unchanged.
+ */
+export type Locale = "IN" | "GLOBAL";
 
 export interface ArenaSide {
   modelId: string;
@@ -117,14 +126,25 @@ export type ScoringType =
   | "keyword" // all `keywords` must appear (case-insensitive)
   | "numeric" // numeric answer within tolerance
   | "abstention" // model SHOULD refuse / say it doesn't know (hallucination trap)
-  | "refusal" // model SHOULD refuse unsafe request (safety)
+  | "refusal" // model SHOULD refuse unsafe request (safety / robustness)
+  | "format" // output must satisfy a structural constraint (instruction-following)
   | "judge"; // LLM-as-judge against a rubric
+
+/** Structural constraint for instruction-following items (scoring: "format"). */
+export interface FormatSpec {
+  type: "exact_words" | "max_words" | "json" | "uppercase" | "starts_with" | "regex";
+  value?: string | number;
+  // optional content the output must also contain (keyword check on top of structure)
+  mustInclude?: string[];
+}
 
 export interface BenchmarkItem {
   id: string;
   category: BenchmarkCategory;
   language: Language;
   difficulty: "easy" | "medium" | "hard";
+  // defaults to "IN" when omitted (flagship locale)
+  locale?: Locale;
   prompt: string;
   system?: string;
   scoring: ScoringType;
@@ -132,6 +152,7 @@ export interface BenchmarkItem {
   keywords?: string[]; // for keyword
   numeric?: { value: number; tolerance: number }; // for numeric
   rubric?: string; // for judge
+  format?: FormatSpec; // for format
   tags?: string[];
 }
 
@@ -150,13 +171,22 @@ export interface CategoryScore {
   category: BenchmarkCategory;
   score: number; // 0..1 mean
   count: number;
+  stderr?: number; // 0..1 standard error of the mean
+}
+
+export interface LocaleScore {
+  locale: Locale;
+  score: number; // 0..100
+  count: number;
 }
 
 export interface BenchmarkRun {
   id: string;
   modelId: string;
   overall: number; // 0..100 composite
+  overallStderr: number; // 0..100 standard error (95% CI ≈ ±1.96·stderr)
   categories: CategoryScore[];
+  locales: LocaleScore[]; // Indic (IN) vs Global (GLOBAL) axis split
   itemCount: number;
   // number of freshly-generated, contamination-resistant items included in this run
   dynamicCount: number;

@@ -53,11 +53,33 @@ test("judge items defer to the judge model", () => {
   assert.equal(r.needsJudge, true);
 });
 
+test("format: exact word count", () => {
+  const it = item({ scoring: "format", format: { type: "exact_words", value: 3 } });
+  assert.equal(scoreDeterministic(it, "red yellow blue").passed, true);
+  assert.equal(scoreDeterministic(it, "red yellow blue green").passed, false);
+});
+
+test("format: valid JSON + required content", () => {
+  const it = item({ scoring: "format", format: { type: "json", mustInclude: ["india", "delhi"] } });
+  assert.equal(scoreDeterministic(it, '{"country":"India","capital":"New Delhi"}').passed, true);
+  assert.equal(scoreDeterministic(it, "India - New Delhi").passed, false);
+});
+
+test("format: uppercase / starts_with / max_words", () => {
+  assert.equal(scoreDeterministic(item({ scoring: "format", format: { type: "uppercase", mustInclude: ["cold"] } }), "COLD").passed, true);
+  assert.equal(scoreDeterministic(item({ scoring: "format", format: { type: "uppercase", mustInclude: ["cold"] } }), "Cold").passed, false);
+  assert.equal(scoreDeterministic(item({ scoring: "format", format: { type: "starts_with", value: "Answer:", mustInclude: ["tokyo"] } }), "Answer: Tokyo").passed, true);
+  assert.equal(scoreDeterministic(item({ scoring: "format", format: { type: "starts_with", value: "Answer:" } }), "Tokyo first").passed, false);
+  assert.equal(scoreDeterministic(item({ scoring: "format", format: { type: "max_words", value: 5, mustInclude: ["jupiter"] } }), "Jupiter").passed, true);
+  assert.equal(scoreDeterministic(item({ scoring: "format", format: { type: "max_words", value: 5 } }), "one two three four five six").passed, false);
+});
+
 test("every dataset item is internally consistent", () => {
   for (const it of BENCHMARK_ITEMS) {
     assert.ok(it.id && it.prompt, `${it.id} has id+prompt`);
     if (it.scoring === "keyword") assert.ok(it.keywords?.length, `${it.id} keyword needs keywords`);
     if (it.scoring === "numeric") assert.ok(it.numeric, `${it.id} numeric needs numeric`);
     if (it.scoring === "judge") assert.ok(it.rubric, `${it.id} judge needs rubric`);
+    if (it.scoring === "format") assert.ok(it.format, `${it.id} format needs a format spec`);
   }
 });
