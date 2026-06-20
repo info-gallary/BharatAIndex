@@ -29,3 +29,10 @@ next-env.d.ts
 
 # runtime data store (regenerated from seed)
 /data/runtime.json
+
+# python sdk build artifacts
+sdk/python/dist/
+sdk/python/build/
+sdk/python/*.egg-info/
+__pycache__/
+*.pyc

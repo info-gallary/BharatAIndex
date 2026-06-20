@@ -189,9 +189,9 @@ export default function DocsPage() {
               />
             </div>
             <p className="mt-3 text-sm text-slate-600">
-              Install (until published to PyPI/npm): <code>pip install -e sdk/python</code> · JS from{" "}
-              <code>sdk/js/</code> (Node 18+). Full runnable examples (incl. LangChain) in{" "}
-              <code>sdk/</code>; the SDK needs a running Atlas instance (and a judge model for accuracy).
+              Install: <code>pip install atlas-eval</code> (live on PyPI) · JS from <code>sdk/js/</code>{" "}
+              (Node 18+; npm package coming). Full examples in <code>sdk/</code>; the SDK needs a running
+              Atlas instance (and a judge model for accuracy).
             </p>
           </Section>
 

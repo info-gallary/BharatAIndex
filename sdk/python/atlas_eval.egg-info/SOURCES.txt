@@ -1,7 +1,0 @@
-README.md
-atlas_eval.py
-pyproject.toml
-atlas_eval.egg-info/PKG-INFO
-atlas_eval.egg-info/SOURCES.txt
-atlas_eval.egg-info/dependency_links.txt
-atlas_eval.egg-info/top_level.txt

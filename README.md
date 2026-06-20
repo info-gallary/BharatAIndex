@@ -104,6 +104,10 @@ Full details and limitations: **`/methodology`**.
 Write your agent as one function — given the step, return the next action — and the SDK runs the
 full agentic benchmark and returns the scorecard. Python and JavaScript, zero dependencies.
 
+```bash
+pip install atlas-eval     # Python — live on PyPI; JS SDK in sdk/js/
+```
+
 ```python
 from atlas_eval import evaluate_agent            # sdk/python/
 

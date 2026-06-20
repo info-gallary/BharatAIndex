@@ -8,9 +8,7 @@ Evaluate your AI agent / LLM on the Bharat AI Index — Atlas Agent Arena.
 ## Install
 
 ```bash
-# until published to PyPI:
-pip install -e sdk/python        # from the repo root
-# or copy sdk/python/atlas_eval.py into your project
+pip install atlas-eval           # live on PyPI
 ```
 
 ## Use
