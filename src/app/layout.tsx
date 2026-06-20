@@ -35,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen">
+        <div className="fx-bg" aria-hidden />
         <Nav />
         <main>{children}</main>
         <Footer />

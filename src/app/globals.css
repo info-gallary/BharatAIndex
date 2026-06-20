@@ -27,13 +27,43 @@ body {
     @apply mx-auto w-full max-w-6xl px-5;
   }
   .card {
-    @apply rounded-2xl border border-ink-line bg-ink-card/70 backdrop-blur;
+    @apply rounded-2xl border border-ink-line bg-ink-card/60 backdrop-blur-xl;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
+  }
+  .card:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: 0 10px 50px -20px rgba(56, 189, 248, 0.45);
+  }
+  /* opt-in lift for interactive cards */
+  .lift:hover {
+    transform: translateY(-4px);
+  }
+  .glass {
+    @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition;
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2.5 text-sm font-semibold transition;
   }
   .btn-primary {
-    @apply btn bg-saffron text-ink hover:bg-saffron-soft;
+    @apply btn bg-saffron text-ink;
+    box-shadow: 0 6px 24px -8px rgba(56, 189, 248, 0.6);
+  }
+  .btn-primary:hover {
+    @apply bg-saffron-soft;
+    box-shadow: 0 8px 32px -6px rgba(56, 189, 248, 0.8);
+    transform: translateY(-1px);
+  }
+  /* moving sheen across primary buttons */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .btn-primary:hover::after {
+    transform: translateX(120%);
   }
   .btn-ghost {
     @apply btn border border-ink-line text-slate-200 hover:border-saffron/50 hover:text-white;
@@ -47,6 +77,92 @@ body {
   .stat-num {
     @apply text-3xl font-bold tracking-tight text-white;
   }
+}
+
+/* ===================== innovative FX layer ===================== */
+/* Animated aurora + dot-grid background, fixed behind everything. */
+.fx-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fx-bg::before {
+  /* drifting aurora blobs */
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40% 40% at 20% 25%, rgba(56, 189, 248, 0.18), transparent 60%),
+    radial-gradient(35% 35% at 80% 20%, rgba(14, 165, 233, 0.16), transparent 60%),
+    radial-gradient(45% 45% at 65% 80%, rgba(125, 211, 252, 0.12), transparent 60%);
+  filter: blur(40px);
+  animation: aurora 22s ease-in-out infinite alternate;
+}
+.fx-bg::after {
+  /* subtle dot grid */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(125, 211, 252, 0.07) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 75%);
+}
+
+@keyframes aurora {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.1); }
+  100% { transform: translate3d(-2%, 4%, 0) rotate(-6deg) scale(1.05); }
+}
+
+@keyframes gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.gradient-text {
+  background: linear-gradient(100deg, #7dd3fc, #38bdf8, #0ea5e9, #7dd3fc);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-pan 6s ease infinite;
+}
+
+.glow-text {
+  text-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 2.2s ease-in-out infinite;
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.float { animation: float-y 6s ease-in-out infinite; }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+}
+.pulse-dot { animation: pulse-glow 2.2s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-bg::before, .gradient-text, .shimmer::after, .float, .pulse-dot { animation: none !important; }
 }
 
 /* thin scrollbars */

@@ -12,16 +12,19 @@ export function ScoreBar({ value, className }: { value: number; className?: stri
     pct >= 66 ? "from-bharat-green to-emerald-400" : pct >= 40 ? "from-saffron to-amber-300" : "from-rose-500 to-orange-400";
   return (
     <div className={clsx("h-2 w-full overflow-hidden rounded-full bg-ink-soft", className)}>
-      <div className={clsx("h-full rounded-full bg-gradient-to-r", color)} style={{ width: `${pct}%` }} />
+      <div
+        className={clsx("shimmer h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out", color)}
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
 
 export function StatCard({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
-    <div className="card p-5">
+    <div className="card lift p-5">
       <div className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</div>
-      <div className="stat-num mt-2">{value}</div>
+      <div className="stat-num gradient-text mt-2">{value}</div>
       {sub && <div className="mt-1 text-xs text-slate-500">{sub}</div>}
     </div>
   );

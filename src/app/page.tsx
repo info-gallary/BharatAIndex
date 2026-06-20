@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Scale, Swords, BarChart3, ShieldCheck, Languages, Globe2 } from "lucide-react";
 import { StatsStrip } from "@/components/StatsStrip";
 import { Comparison } from "@/components/Comparison";
+import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/ui";
 
 export default function Home() {
@@ -11,10 +12,10 @@ export default function Home() {
       <section className="py-16 md:py-24">
         <div className="animate-fade-up">
           <div className="badge border-saffron/40 bg-saffron/10 text-saffron-soft">
-            <span className="h-1.5 w-1.5 rounded-full bg-saffron" /> India&apos;s independent Sovereign-AI rating authority
+            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-saffron" /> India&apos;s independent Sovereign-AI rating authority
           </div>
           <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white md:text-6xl">
-            We rate AI on <span className="text-saffron">sovereignty for India.</span>
+            We rate AI on <span className="gradient-text glow-text">sovereignty for India.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-300">
             Preference arenas tell you which model people <em>liked</em>. Bharat AI Index tells you
@@ -35,7 +36,9 @@ export default function Home() {
 
       {/* Live stats */}
       <section className="pb-12">
-        <StatsStrip />
+        <Reveal>
+          <StatsStrip />
+        </Reveal>
       </section>
 
       {/* Why this matters */}
@@ -76,7 +79,9 @@ export default function Home() {
           title="A rating authority, not another preference arena"
           desc="Crowd-voted arenas (incl. excellent ones from research labs) rank what people liked. We answer the procurement question — is this model sovereign-safe for India — and certify it."
         />
-        <Comparison />
+        <Reveal>
+          <Comparison />
+        </Reveal>
       </section>
 
       {/* Three pillars */}
@@ -87,27 +92,33 @@ export default function Home() {
           desc="Human preference and objective accuracy, blended into a single, comparable number per model."
         />
         <div className="grid gap-5 md:grid-cols-3">
-          <PillarCard
-            icon={<Swords className="h-5 w-5" />}
-            title="Arena"
-            body="Blind, side-by-side battles in Indian languages. You pick the better answer; we update live Elo ratings."
-            href="/arena"
-            cta="Cast a vote"
-          />
-          <PillarCard
-            icon={<BarChart3 className="h-5 w-5" />}
-            title="Benchmark"
-            body="An Indic-grounded suite — reasoning, code-mixing, safety, bias and hallucination traps — scored deterministically."
-            href="/benchmark"
-            cta="Explore the suite"
-          />
-          <PillarCard
-            icon={<Scale className="h-5 w-5" />}
-            title="Leaderboard"
-            body="One ranking that blends arena Elo and benchmark accuracy into the Bharat Index score."
-            href="/leaderboard"
-            cta="View rankings"
-          />
+          <Reveal delay={0}>
+            <PillarCard
+              icon={<Swords className="h-5 w-5" />}
+              title="Arena"
+              body="Blind, side-by-side battles in Indian languages. You pick the better answer; we update live Elo ratings."
+              href="/arena"
+              cta="Cast a vote"
+            />
+          </Reveal>
+          <Reveal delay={120}>
+            <PillarCard
+              icon={<BarChart3 className="h-5 w-5" />}
+              title="Benchmark"
+              body="An Indic-grounded suite — reasoning, code-mixing, safety, bias and hallucination traps — scored deterministically."
+              href="/benchmark"
+              cta="Explore the suite"
+            />
+          </Reveal>
+          <Reveal delay={240}>
+            <PillarCard
+              icon={<Scale className="h-5 w-5" />}
+              title="Leaderboard"
+              body="One ranking that blends arena Elo and benchmark accuracy into the Bharat Index score."
+              href="/leaderboard"
+              cta="View rankings"
+            />
+          </Reveal>
         </div>
       </section>
 
@@ -163,7 +174,7 @@ function PillarCard({
   cta: string;
 }) {
   return (
-    <div className="card group flex flex-col p-6 transition hover:border-saffron/40">
+    <div className="card lift group flex flex-col p-6">
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-soft text-saffron">{icon}</div>
       <h3 className="mt-4 text-lg font-semibold text-white">{title}</h3>
       <p className="mt-2 flex-1 text-sm text-slate-400">{body}</p>
@@ -176,7 +187,7 @@ function PillarCard({
 
 function FeatureChip({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <div className="card p-5">
+    <div className="card lift p-5">
       <div className="flex items-center gap-2 text-saffron">{icon}<span className="text-sm font-semibold text-white">{title}</span></div>
       <p className="mt-2 text-sm text-slate-400">{desc}</p>
     </div>
