@@ -99,6 +99,32 @@ Full details and limitations: **`/methodology`**.
 
 ---
 
+## 🧑‍💻 Evaluate your own agent (SDK)
+
+Write your agent as one function — given the step, return the next action — and the SDK runs the
+full agentic benchmark and returns the scorecard. Python and JavaScript, zero dependencies.
+
+```python
+from atlas_eval import evaluate_agent            # sdk/python/
+
+def my_agent(ctx):                                # ctx: goal, tools, history, …
+    return {"tool": "fs_read", "args": {"path": "invoice_a.txt"}}
+
+report = evaluate_agent(my_agent, base_url="http://localhost:3000")
+print(report["agenticScore"], report["successRate"])
+```
+
+```js
+import { evaluateAgent } from "./atlas-eval.mjs"; // sdk/js/
+
+const report = await evaluateAgent(async (ctx) => {
+  return { tool: "fs_read", args: { path: "invoice_a.txt" } };
+}, { baseUrl: "http://localhost:3000" });
+```
+
+Wrap LangChain / LangGraph / Agno or a custom loop — full examples in [`sdk/`](sdk/) and
+[`integrations/`](integrations/). API + framework guide: [`/docs`](src/app/docs).
+
 ## 🏗️ Architecture
 
 ```

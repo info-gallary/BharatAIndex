@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/command/CodeBlock";
+import { CodeTabs } from "@/components/command/CodeTabs";
 
 export const metadata = { title: "Docs & API — Bharat AI Index" };
 
@@ -8,11 +9,31 @@ const NAV = [
   ["quickstart", "Quick start"],
   ["eval-models", "Evaluate LLM / SLM"],
   ["eval-agents", "Evaluate agents"],
+  ["sdk", "Eval SDK (Python / JS)"],
   ["integrations", "Agno / LangChain / LangGraph"],
   ["api", "API reference"],
   ["metrics", "Metrics"],
   ["data", "Data layer"],
 ];
+
+const SDK_PY = `# sdk/python/atlas_eval.py  (stdlib only)
+from atlas_eval import evaluate_agent
+
+def my_agent(ctx):
+    # ctx = goal, tools, history, lastObservation, step, maxSteps
+    return {"tool": "fs_read", "args": {"path": "invoice_a.txt"}}
+
+report = evaluate_agent(my_agent, base_url="http://localhost:3000")
+print(report["agenticScore"], report["successRate"])`;
+
+const SDK_JS = `// sdk/js/atlas-eval.mjs  (Node 18+, zero deps)
+import { evaluateAgent } from "./atlas-eval.mjs";
+
+const report = await evaluateAgent(async (ctx) => {
+  return { tool: "fs_read", args: { path: "invoice_a.txt" } };
+}, { baseUrl: "http://localhost:3000", label: "My Agent" });
+
+console.log(report.agenticScore, report.results);`;
 
 const ENV = `# .env (or .env.local)
 # Models — at least one provider:
@@ -132,6 +153,26 @@ export default function DocsPage() {
             <CodeBlock code={RUN_AGENT} />
             <p className="mt-3">Bring-your-own-agent protocol (Atlas drives the loop, grades the final state):</p>
             <CodeBlock code={BYOA_PROTO} lang="jsonc" />
+          </Section>
+
+          <Section id="sdk" title="Eval SDK — evaluate your own agent (Python / JS)">
+            <p>
+              The cleanest path: write your agent as one function (return the next action) and call the
+              SDK. It spins up a throwaway endpoint, runs the agentic benchmark, and returns the
+              scorecard. Zero dependencies — wrap LangChain, LangGraph, Agno or a custom loop.
+            </p>
+            <div className="mt-3">
+              <CodeTabs
+                tabs={[
+                  { label: "Python", lang: "python", code: SDK_PY },
+                  { label: "JavaScript", lang: "javascript", code: SDK_JS },
+                ]}
+              />
+            </div>
+            <p className="mt-3 text-sm text-slate-600">
+              Full runnable examples (incl. LangChain): <code>sdk/python/</code>, <code>sdk/js/</code>,
+              and <code>sdk/README.md</code>.
+            </p>
           </Section>
 
           <Section id="integrations" title="Agno · LangChain · LangGraph">
