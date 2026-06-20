@@ -1,6 +1,6 @@
 import "server-only";
 import type { LeaderboardEntry, ModelRecord, Rating, BenchmarkRun } from "./types";
-import { getModels, getRatings, getLatestRun } from "./db/store";
+import { getModels, getRatings, getRuns } from "./db/store";
 import { sovereigntyProfile } from "./sovereignty";
 
 /** Map an Elo rating to a 0..100 scale centered on the 1000 base. */
@@ -22,13 +22,21 @@ export function bharatScore(arena: Rating | null, bench: BenchmarkRun | null): n
   return null;
 }
 
-export function buildLeaderboard(): LeaderboardEntry[] {
+export async function buildLeaderboard(): Promise<LeaderboardEntry[]> {
   const models = getModels();
-  const ratings = getRatings();
+  const ratings = await getRatings();
+  const runs = await getRuns();
+
+  // newest run per model (one pass, avoids N queries)
+  const latestRun = new Map<string, BenchmarkRun>();
+  for (const r of runs) {
+    const cur = latestRun.get(r.modelId);
+    if (!cur || r.createdAt > cur.createdAt) latestRun.set(r.modelId, r);
+  }
 
   const entries: LeaderboardEntry[] = models.map((model: ModelRecord) => {
     const arena = ratings[model.id] && ratings[model.id].games > 0 ? ratings[model.id] : null;
-    const benchmark = getLatestRun(model.id);
+    const benchmark = latestRun.get(model.id) ?? null;
     const sov = sovereigntyProfile(model, benchmark);
     return {
       rank: 0,

@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     createdAt: Date.now(),
   };
 
-  const [ra, rb] = addVote(vote);
+  const [ra, rb] = await addVote(vote);
   return NextResponse.json({
     ok: true,
     ratings: { [modelA]: ra, [modelB]: rb },

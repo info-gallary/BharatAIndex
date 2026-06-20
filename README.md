@@ -114,7 +114,8 @@ src/
     labels.ts              category/language/kind display maps
     db/
       models.ts            the model registry (pure config)
-      store.ts             pluggable JSON store (atomic writes) — swap for Postgres/Turso in prod
+      mongoose.ts          MongoDB connection + Mongoose models
+      store.ts             async store — MongoDB when MONGODB_URI is set, else JSON file
     providers/             real adapters: ollama, openai-compatible, gemini, anthropic + registry
     benchmark/
       dataset.ts           Bharat Benchmark v0.1 items (+ answer keys, server-only)
@@ -123,29 +124,28 @@ src/
     arena/prompts.ts       open-ended battle prompts
 ```
 
-**Data layer is intentionally swappable.** The default `store.ts` is a single JSON file with
-atomic writes — zero-config, real persistence for local and single-node (VPS) deploys. For
-serverless/multi-node, replace its `read()/write()` with Postgres or libSQL/Turso; nothing else
-changes.
+**Data layer = MongoDB (with a zero-config fallback).** Set `MONGODB_URI` (local `mongod` or
+MongoDB Atlas) and all votes / ratings / benchmark + agent runs persist to MongoDB via Mongoose.
+Leave it unset and the store transparently falls back to a single JSON file — handy for local dev.
+The store API is async, so the two backends are interchangeable.
 
 ---
 
 ## 📦 Deploy
 
-- **Docker / any VPS (recommended for the JSON store):**
+- **Docker / any VPS:**
 
   ```bash
   docker build -t bharat-ai-index .
-  docker run -p 3000:3000 -v bai_data:/app/data \
+  docker run -p 3000:3000 \
+    -e MONGODB_URI="mongodb+srv://..." \
     -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
     bharat-ai-index
   ```
 
-  The build uses Next.js `output: "standalone"`; the `/app/data` volume persists votes and runs.
-
 - **Bare Node / VPS:** `npm run build && npm run start` behind a reverse proxy.
-- **Vercel / serverless:** swap `store.ts` for a hosted DB first (serverless filesystems are
-  read-only/ephemeral), then deploy as a standard Next.js app. Set provider keys as env vars.
+- **Vercel / serverless:** set `MONGODB_URI` (Atlas) + provider keys as env vars and deploy as a
+  standard Next.js app — MongoDB handles persistence, so the ephemeral filesystem is a non-issue.
 
 ```bash
 npm run build      # type-checks, lints, and compiles all routes

@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
   if (agentUrl) {
     const run = await runAgentBenchmark(httpAgent(agentUrl), agentLabel || agentUrl, "external");
-    saveAgentRun(run);
+    await saveAgentRun(run);
     return NextResponse.json({ run });
   }
 
@@ -40,6 +40,6 @@ export async function POST(req: Request) {
   }
 
   const run = await runAgentBenchmark(modelAgent(model), model.id, "model");
-  saveAgentRun(run);
+  await saveAgentRun(run);
   return NextResponse.json({ run });
 }

@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const votes = getVotes();
-  const runs = getRuns();
+  const votes = await getVotes();
+  const runs = await getRuns();
   const routable = MODELS.filter(isRoutable).length;
   return NextResponse.json({
     votes: votes.length,

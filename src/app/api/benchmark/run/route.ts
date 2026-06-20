@@ -29,6 +29,6 @@ export async function POST(req: Request) {
   }
 
   const { run, scores } = await runBenchmark(model);
-  saveBenchmarkRun(run, scores);
+  await saveBenchmarkRun(run, scores);
   return NextResponse.json({ run });
 }

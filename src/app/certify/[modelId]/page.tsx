@@ -11,11 +11,11 @@ import { flagFor } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
 
-export default function CertifyPage({ params }: { params: { modelId: string } }) {
+export default async function CertifyPage({ params }: { params: { modelId: string } }) {
   const model = getModelById(params.modelId);
   if (!model) notFound();
 
-  const run = getLatestRun(model.id);
+  const run = await getLatestRun(model.id);
   const profile = sovereigntyProfile(model, run);
   const certId = certificateId(model, profile, DATASET_VERSION);
 

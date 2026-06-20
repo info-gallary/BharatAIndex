@@ -11,7 +11,7 @@ export async function GET(_req: Request, { params }: { params: { modelId: string
   const model = getModelById(params.modelId);
   if (!model) return NextResponse.json({ error: "unknown_model" }, { status: 404 });
 
-  const run = getLatestRun(model.id);
+  const run = await getLatestRun(model.id);
   const profile = sovereigntyProfile(model, run);
   const id = certificateId(model, profile, DATASET_VERSION);
 

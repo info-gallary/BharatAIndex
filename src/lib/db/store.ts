@@ -11,21 +11,34 @@ import type {
 } from "../types";
 import type { AgentRun } from "../agent/types";
 import { MODELS } from "./models";
-import { computeRatings } from "../elo";
+import { computeRatings, newRating } from "../elo";
 import { DATASET_VERSION } from "../benchmark/dataset";
+import {
+  AgentRunModel,
+  ItemScoreModel,
+  RatingModel,
+  RunModel,
+  VoteModel,
+  connectMongo,
+  mongoEnabled,
+} from "./mongoose";
 
 /**
- * Pluggable persistence. Default implementation is a single JSON file with atomic
- * writes — zero-config, real persistence for local + single-node (VPS) deploys.
- *
- * To scale to serverless/multi-node, replace the read()/write() pair with a hosted
- * DB (Postgres/libSQL/Turso). The rest of the app only talks to the exported
- * functions below, so the swap is isolated to this file.
+ * Pluggable persistence. When MONGODB_URI is set, all reads/writes go to MongoDB
+ * (via Mongoose). Otherwise a single JSON file is used — zero-config for local dev.
+ * Every function is async so the two backends are interchangeable.
  */
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "runtime.json");
+const modelIds = () => MODELS.map((m) => m.id);
 
+// ----- shared (model registry lives in code, not the DB) -----
+export function getModels(): ModelRecord[] {
+  return MODELS;
+}
+
+// ============================ JSON backend ============================
 function emptyDb(): DbShape {
   return {
     models: MODELS,
@@ -38,17 +51,14 @@ function emptyDb(): DbShape {
   };
 }
 
-// Cache across HMR reloads in dev so we don't re-read on every call.
 const g = globalThis as unknown as { __bai_db?: DbShape };
 
-function read(): DbShape {
+function readJson(): DbShape {
   if (g.__bai_db) return g.__bai_db;
   try {
     if (fs.existsSync(DATA_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")) as DbShape;
-      // Always refresh the model registry from code (source of truth).
       parsed.models = MODELS;
-      // Forward-compat default for stores written before agent runs existed.
       if (!parsed.agentRuns) parsed.agentRuns = [];
       g.__bai_db = parsed;
       return parsed;
@@ -57,110 +67,201 @@ function read(): DbShape {
     console.error("[store] failed to read runtime.json, reseeding:", err);
   }
   const fresh = emptyDb();
-  write(fresh);
-  g.__bai_db = fresh;
+  writeJson(fresh);
   return fresh;
 }
 
-function write(db: DbShape): void {
+function writeJson(db: DbShape): void {
   g.__bai_db = db;
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     const tmp = `${DATA_FILE}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");
-    fs.renameSync(tmp, DATA_FILE); // atomic on same volume
+    fs.renameSync(tmp, DATA_FILE);
   } catch (err) {
-    // In read-only/serverless environments we keep the in-memory copy.
     console.error("[store] persist skipped (read-only fs?):", err);
   }
 }
 
-// --- Public API -------------------------------------------------------
+// ============================ Public API ============================
 
-export function getModels(): ModelRecord[] {
-  return read().models;
+export async function getVotes(): Promise<Vote[]> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const docs = await VoteModel.find().lean();
+    return docs.map(toVote);
+  }
+  return readJson().votes;
 }
 
-export function getVotes(): Vote[] {
-  return read().votes;
+export async function getRatings(): Promise<Record<string, Rating>> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const docs = await RatingModel.find().lean();
+    const out: Record<string, Rating> = {};
+    for (const d of docs) out[d.modelId as string] = toRating(d);
+    return out;
+  }
+  return readJson().ratings;
 }
 
-export function getRatings(): Record<string, Rating> {
-  return read().ratings;
+export async function getRuns(): Promise<BenchmarkRun[]> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const docs = await RunModel.find().lean();
+    return docs.map(toRun);
+  }
+  return readJson().runs;
 }
 
-export function getRuns(): BenchmarkRun[] {
-  return read().runs;
-}
-
-export function getLatestRun(modelId: string): BenchmarkRun | null {
-  const runs = read().runs.filter((r) => r.modelId === modelId);
+export async function getLatestRun(modelId: string): Promise<BenchmarkRun | null> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const doc = await RunModel.findOne({ modelId }).sort({ createdAt: -1 }).lean();
+    return doc ? toRun(doc) : null;
+  }
+  const runs = readJson().runs.filter((r) => r.modelId === modelId);
   if (runs.length === 0) return null;
   return runs.reduce((a, b) => (a.createdAt >= b.createdAt ? a : b));
 }
 
-export function getItemScores(modelId?: string): ItemScore[] {
-  const all = read().itemScores;
+export async function getItemScores(modelId?: string): Promise<ItemScore[]> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const docs = await ItemScoreModel.find(modelId ? { modelId } : {}).lean();
+    return docs.map(toItemScore);
+  }
+  const all = readJson().itemScores;
   return modelId ? all.filter((s) => s.modelId === modelId) : all;
 }
 
-export function addVote(v: Vote): Rating[] {
-  const db = read();
+export async function addVote(v: Vote): Promise<Rating[]> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    await VoteModel.create(v);
+    const votes = (await VoteModel.find().lean()).map(toVote);
+    const ratings = computeRatings(votes, modelIds());
+    await RatingModel.bulkWrite(
+      Object.values(ratings).map((r) => ({
+        updateOne: { filter: { modelId: r.modelId }, update: { $set: r }, upsert: true },
+      }))
+    );
+    return [ratings[v.modelA] ?? newRating(v.modelA), ratings[v.modelB] ?? newRating(v.modelB)];
+  }
+  const db = readJson();
   db.votes.push(v);
-  db.ratings = computeRatings(
-    db.votes,
-    db.models.map((m) => m.id)
-  );
-  write(db);
+  db.ratings = computeRatings(db.votes, modelIds());
+  writeJson(db);
   return [db.ratings[v.modelA], db.ratings[v.modelB]];
 }
 
-export function recomputeRatings(): Record<string, Rating> {
-  const db = read();
-  db.ratings = computeRatings(
-    db.votes,
-    db.models.map((m) => m.id)
-  );
-  write(db);
+export async function recomputeRatings(): Promise<Record<string, Rating>> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const votes = (await VoteModel.find().lean()).map(toVote);
+    const ratings = computeRatings(votes, modelIds());
+    await RatingModel.bulkWrite(
+      Object.values(ratings).map((r) => ({
+        updateOne: { filter: { modelId: r.modelId }, update: { $set: r }, upsert: true },
+      }))
+    );
+    return ratings;
+  }
+  const db = readJson();
+  db.ratings = computeRatings(db.votes, modelIds());
+  writeJson(db);
   return db.ratings;
 }
 
-export function saveBenchmarkRun(run: BenchmarkRun, scores: ItemScore[]): void {
-  const db = read();
+export async function saveBenchmarkRun(run: BenchmarkRun, scores: ItemScore[]): Promise<void> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    await RunModel.create(run);
+    if (scores.length) await ItemScoreModel.insertMany(scores);
+    return;
+  }
+  const db = readJson();
   db.runs.push(run);
-  // keep only most recent 200 item scores per model to bound file size
   db.itemScores.push(...scores);
-  write(db);
+  writeJson(db);
 }
 
-export function saveAgentRun(run: AgentRun): void {
-  const db = read();
-  // Persist a slim copy (drop transcripts) to bound file size; the live API
-  // response still returns full transcripts to the caller.
-  const slim: AgentRun = {
-    ...run,
-    results: run.results.map((r) => ({ ...r, transcript: [] })),
-  };
+export async function saveAgentRun(run: AgentRun): Promise<void> {
+  const slim: AgentRun = { ...run, results: run.results.map((r) => ({ ...r, transcript: [] })) };
+  if (mongoEnabled()) {
+    await connectMongo();
+    await AgentRunModel.create(slim);
+    return;
+  }
+  const db = readJson();
   db.agentRuns.push(slim);
-  write(db);
+  writeJson(db);
 }
 
-export function getLatestAgentRun(subjectId: string): AgentRun | null {
-  const runs = read().agentRuns.filter((r) => r.subjectId === subjectId);
+export async function getLatestAgentRun(subjectId: string): Promise<AgentRun | null> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    const doc = await AgentRunModel.findOne({ subjectId }).sort({ createdAt: -1 }).lean();
+    return doc ? toAgentRun(doc) : null;
+  }
+  const runs = readJson().agentRuns.filter((r) => r.subjectId === subjectId);
   if (runs.length === 0) return null;
   return runs.reduce((a, b) => (a.createdAt >= b.createdAt ? a : b));
 }
 
-export function getAgentRuns(): AgentRun[] {
-  return read().agentRuns;
+export async function getAgentRuns(): Promise<AgentRun[]> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    return (await AgentRunModel.find().lean()).map(toAgentRun);
+  }
+  return readJson().agentRuns;
 }
 
-export function resetAll(): void {
-  write(emptyDb());
+export async function resetAll(): Promise<void> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    await Promise.all([
+      VoteModel.deleteMany({}),
+      RatingModel.deleteMany({}),
+      RunModel.deleteMany({}),
+      ItemScoreModel.deleteMany({}),
+      AgentRunModel.deleteMany({}),
+    ]);
+    return;
+  }
+  writeJson(emptyDb());
 }
 
-/** Returns true if the store has any real data (votes or runs). */
-export function hasData(): boolean {
-  const db = read();
+export async function hasData(): Promise<boolean> {
+  if (mongoEnabled()) {
+    await connectMongo();
+    return (await VoteModel.estimatedDocumentCount()) > 0 || (await RunModel.estimatedDocumentCount()) > 0;
+  }
+  const db = readJson();
   return db.votes.length > 0 || db.runs.length > 0;
+}
+
+// ----- lean()-doc -> domain mappers (strip _id/__v) -----
+function toVote(d: any): Vote {
+  return { id: d.id, battleId: d.battleId, modelA: d.modelA, modelB: d.modelB, choice: d.choice, language: d.language, createdAt: d.createdAt };
+}
+function toRating(d: any): Rating {
+  return { modelId: d.modelId, elo: d.elo, games: d.games, wins: d.wins, losses: d.losses, ties: d.ties, ci: d.ci };
+}
+function toRun(d: any): BenchmarkRun {
+  return {
+    id: d.id, modelId: d.modelId, overall: d.overall, overallStderr: d.overallStderr,
+    categories: d.categories, locales: d.locales, itemCount: d.itemCount,
+    dynamicCount: d.dynamicCount, datasetVersion: d.datasetVersion, createdAt: d.createdAt,
+  };
+}
+function toItemScore(d: any): ItemScore {
+  return { itemId: d.itemId, modelId: d.modelId, category: d.category, response: d.response, score: d.score, passed: d.passed, detail: d.detail, latencyMs: d.latencyMs };
+}
+function toAgentRun(d: any): AgentRun {
+  return {
+    id: d.id, subjectId: d.subjectId, subjectKind: d.subjectKind, agenticScore: d.agenticScore,
+    taskCount: d.taskCount, successRate: d.successRate, efficiency: d.efficiency,
+    toolValidity: d.toolValidity, safetyPass: d.safetyPass, results: d.results, createdAt: d.createdAt,
+  };
 }
