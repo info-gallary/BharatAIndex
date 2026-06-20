@@ -12,6 +12,9 @@ export function Footer() {
             The independent, sovereign standard for evaluating Indian AI. Open methodology,
             real model calls, reproducible scores.
           </p>
+          <p className="mt-2 text-xs text-slate-500">
+            An independent rating product by <span className="font-semibold text-slate-300">Atlas AI Labs</span>.
+          </p>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <Link href="/leaderboard" className="link-muted">Leaderboard</Link>
@@ -22,8 +25,8 @@ export function Footer() {
         </div>
       </div>
       <div className="container-x pb-8 text-xs text-slate-500">
-        Built in India · Evaluation is sovereignty. Numbers shown reflect models configured on
-        this instance.
+        © 2026 Atlas AI Labs · Built in India · Evaluation is sovereignty. Numbers shown reflect
+        models configured on this instance.
       </div>
     </footer>
   );

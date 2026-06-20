@@ -6,6 +6,8 @@ import { clsx } from "clsx";
 import { RefreshCw, Trophy } from "lucide-react";
 import type { LeaderboardEntry } from "@/lib/types";
 import { KindBadge, ScoreBar, SectionHeading, Spinner } from "@/components/ui";
+import { GradeBadge } from "@/components/Sovereignty";
+import type { SovGrade } from "@/lib/sovereignty";
 import { flagFor } from "@/lib/labels";
 
 type SortKey = "bharat" | "sovereignty";
@@ -140,7 +142,9 @@ function Row({ e, highlight }: { e: LeaderboardEntry; highlight: SortKey }) {
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-base">{flagFor(e.model.country)}</span>
-          <span className="truncate font-semibold text-white">{e.model.name}</span>
+          <Link href={`/certify/${e.model.id}`} className="truncate font-semibold text-white hover:text-saffron">
+            {e.model.name}
+          </Link>
           <KindBadge kind={e.model.kind} />
         </div>
         <div className="mt-0.5 truncate text-xs text-slate-500">
@@ -163,11 +167,12 @@ function Row({ e, highlight }: { e: LeaderboardEntry; highlight: SortKey }) {
       </div>
 
       <div>
-        <div className={clsx("mb-1 flex items-baseline gap-1", highlight === "sovereignty" && "text-bharat-green")}>
+        <div className="mb-1 flex items-center gap-2">
           <span className={clsx("text-lg font-bold", highlight === "sovereignty" ? "text-bharat-green" : "text-white")}>
             {e.sovereignty.toFixed(1)}
           </span>
-          <span className="text-xs text-slate-500">/100</span>
+          <GradeBadge grade={e.sovGrade as SovGrade} size="sm" />
+          {!e.sovMeasured && <span className="text-[10px] uppercase tracking-wide text-slate-600">prov.</span>}
         </div>
         <ScoreBar value={e.sovereignty} />
       </div>

@@ -61,20 +61,24 @@ export default function MethodologyPage() {
           </p>
         </Block>
 
-        <Block title="5 · Sovereignty Score (novel)">
+        <Block title="5 · Sovereign-AI Rating (the differentiator)">
           <p className="text-slate-300">
-            No other leaderboard answers the question that matters for India: <i>how sovereign-aligned
-            is this model?</i> The Sovereignty Score blends geopolitics with measured ability —
-            <b className="text-white"> origin</b> (is it Indian), <b className="text-white">openness</b>
-            (can India run and control it locally), and the model&apos;s benchmark
-            <b className="text-white"> Indic competence</b> (language / cultural / code-mixed) and
-            <b className="text-white"> Indic safety</b> (safety / bias / hallucination).
+            No other leaderboard answers the procurement question: <i>how sovereign-safe is this model to
+            deploy for India?</i> We rate each model at model-granularity across the four recognized
+            sovereignty dimensions, each 0–100, then roll them into a rating-agency grade (AAA→C):
           </p>
-          <Formula>{"Sovereignty = 35%·origin + 30%·openness + 10%·local-run + 15%·indic-competence + 10%·indic-safety"}</Formula>
+          <ul className="mt-3 space-y-2 text-sm text-slate-300">
+            <li><b className="text-white">Model</b> — origin + open weights: can India own, modify and govern it. (structural)</li>
+            <li><b className="text-white">Infrastructure</b> — local-deployability: can it run on Indian soil without a foreign API. (structural)</li>
+            <li><b className="text-white">Interaction</b> — measured Indic competence: language + cultural + code-mixed benchmark scores.</li>
+            <li><b className="text-white">Data &amp; Safety</b> — measured Indic safety: safety + bias + hallucination benchmark scores.</li>
+          </ul>
+          <Formula>{"Overall = 30%·Model + 25%·Infrastructure + 25%·Interaction + 20%·Data  (renormalized over available)"}</Formula>
           <p className="text-slate-300">
-            Before a benchmark exists, only the structural half (origin + openness + local-run) is used,
-            renormalized to 0–100. An Indian, open, locally-runnable, Indic-safe model scores highest —
-            by design.
+            Structural dimensions are always rated; Interaction &amp; Data require a benchmark run (until
+            then the rating is marked <b className="text-white">provisional</b>). Each model gets a{" "}
+            <b className="text-white">verifiable certificate</b> with a deterministic ID recomputable from
+            these public rules — the rating-agency artifact a preference arena does not produce.
           </p>
         </Block>
 

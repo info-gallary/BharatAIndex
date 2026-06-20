@@ -4,6 +4,7 @@
   "private": true,
   "description": "Bharat AI Index — the sovereign, independent evaluation arena, leaderboard, and benchmark for Indian AI models.",
   "license": "MIT",
+  "author": "Atlas AI Labs",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

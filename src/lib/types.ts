@@ -183,6 +183,8 @@ export interface LeaderboardEntry {
   benchmark: BenchmarkRun | null;
   // composite Bharat Index score 0..100 (blends arena + benchmark when both exist)
   bharatScore: number | null;
-  // novel: how sovereign-aligned the model is for India (0..100)
+  // novel: how sovereign-aligned the model is for India (0..100) + rating-agency grade
   sovereignty: number;
+  sovGrade: string;
+  sovMeasured: boolean;
 }

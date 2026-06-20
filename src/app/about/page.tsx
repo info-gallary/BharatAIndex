@@ -32,6 +32,17 @@ export default function AboutPage() {
           and gender stereotypes, and the discipline to abstain on fictional Indian entities instead of
           hallucinating. These are the dimensions a sovereign standard must own.
         </p>
+        <p>
+          And we go one step no one else does. Excellent preference arenas — including those from Indian
+          research labs — rank which answers people <em>liked</em>. We are an{" "}
+          <span className="text-white font-semibold">independent rating authority</span>: we rate each
+          model on its <span className="text-white font-semibold">sovereign fit for India</span> across
+          four dimensions — <span className="text-white">Model</span> (can India own and govern it),
+          <span className="text-white"> Infrastructure</span> (can it run on Indian soil),
+          <span className="text-white"> Interaction</span> (Indic usability) and
+          <span className="text-white"> Data &amp; Safety</span> (Indic safety) — and issue a verifiable
+          grade from AAA to C. A research lab is not a rating agency. That independent seat is ours.
+        </p>
       </div>
 
       <SectionHeading eyebrow="The arc" title="From scoreboard to standard" />
@@ -45,7 +56,8 @@ export default function AboutPage() {
       <div className="mt-12 card p-8 text-center">
         <h3 className="text-xl font-bold text-white">The independent standard for Indian AI.</h3>
         <p className="mx-auto mt-2 max-w-xl text-slate-400">
-          Built in India, for the sovereign AI race. Open methodology, real model calls, reproducible scores.
+          An independent rating product by <span className="text-white font-semibold">Atlas AI Labs</span>.
+          Built in India, for the sovereign AI race — open methodology, real model calls, reproducible scores.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link href="/leaderboard" className="btn-primary">See the rankings <ArrowRight className="h-4 w-4" /></Link>

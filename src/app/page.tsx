@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Scale, Swords, BarChart3, ShieldCheck, Languages, Globe2 } from "lucide-react";
 import { StatsStrip } from "@/components/StatsStrip";
+import { Comparison } from "@/components/Comparison";
 import { SectionHeading } from "@/components/ui";
 
 export default function Home() {
@@ -10,22 +11,23 @@ export default function Home() {
       <section className="py-16 md:py-24">
         <div className="animate-fade-up">
           <div className="badge border-saffron/40 bg-saffron/10 text-saffron-soft">
-            <span className="h-1.5 w-1.5 rounded-full bg-saffron" /> India&apos;s sovereign AI scoreboard
+            <span className="h-1.5 w-1.5 rounded-full bg-saffron" /> India&apos;s independent Sovereign-AI rating authority
           </div>
           <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white md:text-6xl">
-            The independent standard for <span className="text-saffron">Indian AI.</span>
+            We rate AI on <span className="text-saffron">sovereignty for India.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-slate-300">
-            Bharat AI Index is the neutral referee of the sovereign AI race — a public arena,
-            an Indic-grounded benchmark, and a single leaderboard that ranks every Indian model
-            on real tasks, in real Indian languages, with an open methodology.
+            Preference arenas tell you which model people <em>liked</em>. Bharat AI Index tells you
+            something no one else does — <span className="text-white">how sovereign-safe a model is to
+            deploy for India</span> — and issues a verifiable rating (AAA→C) across four sovereignty
+            dimensions, backed by a real Indic benchmark and a public arena.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/leaderboard" className="btn-primary">
-              See the rankings <ArrowRight className="h-4 w-4" />
+              See the ratings <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/arena" className="btn-ghost">
-              <Swords className="h-4 w-4" /> Vote in the Arena
+            <Link href="/about" className="btn-ghost">
+              <ShieldCheck className="h-4 w-4" /> Why we&apos;re different
             </Link>
           </div>
         </div>
@@ -65,6 +67,16 @@ export default function Home() {
             </ul>
           </div>
         </div>
+      </section>
+
+      {/* Why we're different */}
+      <section className="py-12">
+        <SectionHeading
+          eyebrow="Why we're different"
+          title="A rating authority, not another preference arena"
+          desc="Crowd-voted arenas (incl. excellent ones from research labs) rank what people liked. We answer the procurement question — is this model sovereign-safe for India — and certify it."
+        />
+        <Comparison />
       </section>
 
       {/* Three pillars */}

@@ -1,5 +1,7 @@
 # 🇮🇳 Bharat AI Index
 
+_An independent rating product by **Atlas AI Labs**._
+
 **The independent, sovereign standard for evaluating Indian AI.**
 
 A public **Arena** (blind human-preference voting → Elo), an Indic-grounded **Benchmark**
