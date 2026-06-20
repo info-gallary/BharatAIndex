@@ -16,7 +16,8 @@ export interface Provider {
 export const DEFAULTS: Required<GenerationOptions> = {
   temperature: 0.7,
   maxTokens: 768,
-  timeoutMs: 60_000,
+  // Local models (Ollama) can be slow to cold-start; allow overriding via env.
+  timeoutMs: Number(process.env.GEN_TIMEOUT_MS) || 60_000,
 };
 
 export async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

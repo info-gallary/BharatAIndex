@@ -9,8 +9,6 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
-  // Produces a self-contained server bundle for Docker / any-VPS deploys.
-  output: "standalone",
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
