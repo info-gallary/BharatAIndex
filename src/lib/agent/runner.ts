@@ -161,7 +161,7 @@ export async function runAgentBenchmark(
   subjectId: string,
   subjectKind: "model" | "external",
   tasks: AgentTask[] = AGENT_TASKS,
-  concurrency = 2
+  concurrency = Number(process.env.AGENT_CONCURRENCY) || 2
 ): Promise<AgentRun> {
   const results: AgentTaskResult[] = new Array(tasks.length);
   let cursor = 0;

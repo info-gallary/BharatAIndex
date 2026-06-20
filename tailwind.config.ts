@@ -8,20 +8,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Dark-blue surfaces (navy)
         ink: {
-          DEFAULT: "#0a0e1a",
-          soft: "#11172a",
-          card: "#141b30",
-          line: "#1f2942",
+          DEFAULT: "#0a1020",
+          soft: "#0f1a30",
+          card: "#13203a",
+          line: "#26324e",
         },
+        // Primary accent = sky blue (token name kept to avoid churn)
         saffron: {
-          DEFAULT: "#ff8a3d",
-          soft: "#ffb27a",
+          DEFAULT: "#38bdf8",
+          soft: "#7dd3fc",
         },
         bharat: {
-          green: "#1fb57a",
-          blue: "#2f6bff",
-          chakra: "#3a86ff",
+          green: "#34d399", // success only
+          blue: "#0ea5e9",
+          chakra: "#38bdf8",
         },
       },
       fontFamily: {
@@ -29,7 +31,7 @@ const config: Config = {
         mono: ["var(--font-mono)", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 0 1px rgba(255,138,61,0.15), 0 8px 40px -12px rgba(255,138,61,0.25)",
+        glow: "0 0 0 1px rgba(56,189,248,0.18), 0 8px 40px -12px rgba(56,189,248,0.30)",
       },
       keyframes: {
         "fade-up": {

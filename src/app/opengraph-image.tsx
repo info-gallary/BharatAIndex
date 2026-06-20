@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0a0e1a",
+          background: "#0a1020",
           padding: "72px",
           fontFamily: "sans-serif",
         }}
@@ -27,7 +27,7 @@ export default function OpengraphImage() {
               height: "56px",
               borderRadius: "14px",
               display: "flex",
-              background: "linear-gradient(135deg,#ff8a3d,#1fb57a)",
+              background: "linear-gradient(135deg,#7dd3fc,#0ea5e9)",
             }}
           />
           <div style={{ display: "flex", color: "#ffffff", fontSize: "34px", fontWeight: 700 }}>
@@ -39,7 +39,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex", color: "#ffffff", fontSize: "74px", fontWeight: 800 }}>
             The sovereign standard
           </div>
-          <div style={{ display: "flex", color: "#ff8a3d", fontSize: "74px", fontWeight: 800 }}>
+          <div style={{ display: "flex", color: "#38bdf8", fontSize: "74px", fontWeight: 800 }}>
             for Indian AI
           </div>
           <div style={{ display: "flex", color: "#9fb0c9", fontSize: "30px", marginTop: "26px" }}>

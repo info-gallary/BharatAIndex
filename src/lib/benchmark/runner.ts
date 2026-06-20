@@ -57,7 +57,7 @@ export async function runBenchmark(
   opts?: { judgeModel?: ModelRecord | null; concurrency?: number; dynamicCount?: number; seed?: number }
 ): Promise<RunResult> {
   const judgeModel = opts?.judgeModel ?? getJudgeModel();
-  const concurrency = opts?.concurrency ?? 4;
+  const concurrency = opts?.concurrency ?? (Number(process.env.BENCH_CONCURRENCY) || 4);
   const dynamicCount = opts?.dynamicCount ?? 10;
   // Append freshly-generated, contamination-resistant items to every run.
   const dynamic = dynamicCount > 0 ? generateDynamicItems(dynamicCount, opts?.seed) : [];
