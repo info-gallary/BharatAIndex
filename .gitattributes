@@ -1,0 +1,9 @@
+# Normalize line endings for cross-platform consistency
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
