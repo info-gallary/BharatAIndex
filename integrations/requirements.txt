@@ -1,0 +1,12 @@
+# Shared
+fastapi>=0.110
+uvicorn>=0.29
+
+# Pick the framework(s) you want to benchmark:
+# LangChain / LangGraph
+#   langchain>=0.2
+#   langchain-openai>=0.1
+#   langgraph>=0.2
+# Agno
+#   agno>=1.0
+#   openai>=1.0

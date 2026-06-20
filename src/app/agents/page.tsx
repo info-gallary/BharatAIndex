@@ -125,8 +125,10 @@ export default function AgentsPage() {
       <div className="card mb-10 p-6">
         <h3 className="font-semibold text-white">Bring your own agent</h3>
         <p className="mt-2 text-sm text-slate-400">
-          Any agent — LangGraph, CrewAI, a custom loop, anything — can be benchmarked by exposing one
-          endpoint. We POST the goal, available tools, and history each step; you return the next action.
+          Any agent — <span className="text-bharat-chakra">Agno, LangChain, LangGraph</span>, CrewAI, a
+          custom loop — can be benchmarked by exposing one endpoint. We POST the goal, available tools,
+          and history each step; you return the next action. Ready-made adapters for Agno / LangChain /
+          LangGraph ship in <code className="text-slate-300">integrations/</code>.
         </p>
         <pre className="mt-3 overflow-x-auto rounded-xl border border-ink-line bg-ink p-4 text-xs text-slate-300">
 {`POST /api/agent/run  { "agentUrl": "https://your-agent.example/act", "agentLabel": "My Agent" }
