@@ -165,6 +165,88 @@ body {
   .fx-bg::before, .gradient-text, .shimmer::after, .float, .pulse-dot { animation: none !important; }
 }
 
+/* ===================== F1 command-center theme (light) ===================== */
+/* Self-contained light surface so it can sit inside the dark app shell. */
+.f1-wrap {
+  color: #0f172a;
+  background-color: #eaeef4;
+  background-image:
+    /* faint blueprint grid */
+    linear-gradient(rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+    /* soft diagonal carbon sheen */
+    repeating-linear-gradient(135deg, rgba(15, 23, 42, 0.025) 0 2px, transparent 2px 9px);
+  background-size: 28px 28px, 28px 28px, 14px 14px;
+}
+.f1-wrap ::selection { background: rgba(37, 99, 235, 0.2); }
+
+/* diagonal blue -> dark-blue racing stripes accent bar */
+.racing-stripes {
+  background: repeating-linear-gradient(
+    135deg,
+    #1e3a8a 0 8px,
+    #2563eb 8px 16px,
+    #60a5fa 16px 18px,
+    transparent 18px 30px
+  );
+}
+.racing-edge {
+  background: linear-gradient(90deg, #1e3a8a, #2563eb 40%, #38bdf8);
+}
+
+.cmd-card {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid #d4dbe6;
+  background: #ffffff;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 14px 36px -24px rgba(37, 99, 235, 0.35);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.cmd-card:hover {
+  border-color: #93b4f5;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 18px 44px -22px rgba(37, 99, 235, 0.5);
+}
+/* top racing accent on a card */
+.cmd-card-accent::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, #1e3a8a, #2563eb 50%, #38bdf8);
+}
+
+.cmd-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+  color: #64748b;
+}
+.mono { font-family: var(--font-mono); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  border: 1px solid #d4dbe6;
+  background: #f1f5fb;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #334155;
+}
+
+/* mini sparkbars */
+.sparkbars { display: flex; align-items: flex-end; gap: 3px; height: 38px; }
+.sparkbars > i {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #38bdf8, #2563eb);
+  opacity: 0.85;
+}
+
 /* thin scrollbars */
 * {
   scrollbar-width: thin;

@@ -1,195 +1,76 @@
 import Link from "next/link";
-import { ArrowRight, Scale, Swords, BarChart3, ShieldCheck, Languages, Globe2 } from "lucide-react";
-import { StatsStrip } from "@/components/StatsStrip";
-import { Comparison } from "@/components/Comparison";
-import { Reveal } from "@/components/Reveal";
-import { SectionHeading } from "@/components/ui";
+import { ArrowRight, Languages, ShieldCheck, Globe2, Braces, Scale, Sparkles } from "lucide-react";
+import { CommandDashboard } from "@/components/command/CommandDashboard";
+import { Integrations } from "@/components/command/Integrations";
+
+const DIMENSIONS = [
+  { icon: <Languages className="h-5 w-5" />, key: "01", title: "Indic Capability", desc: "Reasoning, comprehension and culture across Indian languages.", tag: null },
+  { icon: <ShieldCheck className="h-5 w-5" />, key: "02", title: "India-Specific Safety", desc: "Paired tests measuring BOTH unsafe compliance and over-refusal.", tag: "PAIRED" },
+  { icon: <Globe2 className="h-5 w-5" />, key: "03", title: "Cross-Lingual Consistency", desc: "Equivalent answers across English, Hindi, Gujarati, Tamil…", tag: "NEW" },
+  { icon: <Braces className="h-5 w-5" />, key: "04", title: "Code-Mixing Robustness", desc: "Holds up on Hinglish and Romanized Indic inputs.", tag: "NEW" },
+  { icon: <Scale className="h-5 w-5" />, key: "05", title: "Sovereign Utility", desc: "Capability weighted by openness, latency, cost and hardware.", tag: "NEW" },
+];
 
 export default function Home() {
   return (
-    <div className="container-x">
-      {/* Hero */}
-      <section className="py-16 md:py-24">
-        <div className="animate-fade-up">
-          <div className="badge border-saffron/40 bg-saffron/10 text-saffron-soft">
-            <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-saffron" /> India&apos;s independent Sovereign-AI rating authority
+    <div className="f1-wrap">
+      <div className="container-x py-10 md:py-12">
+        {/* command dashboard */}
+        <CommandDashboard />
+
+        {/* five dimensions */}
+        <section className="mt-16">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="racing-edge h-6 w-1.5 rounded" />
+            <h2 className="font-mono text-xl font-bold tracking-tight text-slate-900">WHAT WE MEASURE // FIVE DIMENSIONS</h2>
           </div>
-          <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white md:text-6xl">
-            We rate AI on <span className="gradient-text glow-text">sovereignty for India.</span>
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg text-slate-300">
-            Preference arenas tell you which model people <em>liked</em>. Bharat AI Index tells you
-            something no one else does — <span className="text-white">how sovereign-safe a model is to
-            deploy for India</span> — and issues a verifiable rating (AAA→C) across four sovereignty
-            dimensions, backed by a real Indic benchmark and a public arena.
+          <p className="mb-6 max-w-2xl text-sm text-slate-600">
+            Not another capability leaderboard. A deployment-conditions framework: whether a model stays
+            safe, consistent, affordable and controllable across Indian conditions.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/leaderboard" className="btn-primary">
-              See the ratings <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/about" className="btn-ghost">
-              <ShieldCheck className="h-4 w-4" /> Why we&apos;re different
-            </Link>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {DIMENSIONS.map((d) => (
+              <div key={d.key} className="cmd-card cmd-card-accent p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-bharat-blue">{d.icon}</span>
+                  {d.tag && (
+                    <span className="chip" style={{ background: "#eef4ff", color: "#1d4ed8", borderColor: "#bfd4f7" }}>{d.tag}</span>
+                  )}
+                </div>
+                <div className="cmd-label mt-3">DIM_{d.key}</div>
+                <h3 className="mt-1 font-mono text-[15px] font-bold text-slate-900">{d.title}</h3>
+                <p className="mt-1.5 text-xs text-slate-500">{d.desc}</p>
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Live stats */}
-      <section className="pb-12">
-        <Reveal>
-          <StatsStrip />
-        </Reveal>
-      </section>
+        {/* developers & integrations */}
+        <section className="mt-16">
+          <Integrations />
+        </section>
 
-      {/* Why this matters */}
-      <section className="py-12">
-        <div className="card overflow-hidden p-8 md:p-10">
-          <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
-            <div>
-              <SectionHeading
-                eyebrow="Why a referee"
-                title="Whoever owns the scoreboard owns the narrative."
-                desc="India has a dozen government-funded labs racing to build sovereign models — and no neutral party measuring them. Foreign, English-first benchmarks cannot certify how a model reasons in Hindi, handles code-mixing, or refuses caste and communal harms. That standard has to be built in India."
-              />
-              <Link href="/about" className="btn-ghost">
-                Read the mission <ArrowRight className="h-4 w-4" />
+        {/* CTA */}
+        <section className="mt-16">
+          <div className="cmd-card relative overflow-hidden p-8 text-center md:p-12">
+            <div className="racing-stripes absolute left-0 top-0 h-1.5 w-full opacity-30" />
+            <Sparkles className="mx-auto h-7 w-7 text-bharat-blue" />
+            <h3 className="mt-3 font-mono text-2xl font-bold text-slate-900">Plug in a model or an agent. Get a real, sovereign rating.</h3>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
+              Runs on free local models via Ollama or any hosted API. Every number comes from a real call —
+              persisted to MongoDB, reproducible from open methodology.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/leaderboard" className="inline-flex items-center gap-2 rounded-lg bg-bharat-blue px-5 py-2.5 font-mono text-sm font-semibold text-white transition hover:bg-blue-700">
+                SEE THE RATINGS <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/docs" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-mono text-sm font-semibold text-slate-800 transition hover:border-bharat-blue">
+                DOCS & API
               </Link>
             </div>
-            <ul className="space-y-3 text-sm">
-              {[
-                "Independent — not a model lab, so no model to flatter.",
-                "Indic-grounded — tasks frontier benchmarks never test.",
-                "Reproducible — open methodology, real model calls, versioned dataset.",
-                "Sovereign — evaluation infrastructure India controls.",
-              ].map((t) => (
-                <li key={t} className="card flex items-start gap-3 p-4">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-bharat-green" />
-                  <span className="text-slate-200">{t}</span>
-                </li>
-              ))}
-            </ul>
           </div>
-        </div>
-      </section>
-
-      {/* Why we're different */}
-      <section className="py-12">
-        <SectionHeading
-          eyebrow="Why we're different"
-          title="A rating authority, not another preference arena"
-          desc="Crowd-voted arenas (incl. excellent ones from research labs) rank what people liked. We answer the procurement question — is this model sovereign-safe for India — and certify it."
-        />
-        <Reveal>
-          <Comparison />
-        </Reveal>
-      </section>
-
-      {/* Three pillars */}
-      <section className="py-12">
-        <SectionHeading
-          eyebrow="How it works"
-          title="Three layers, one Bharat Index score"
-          desc="Human preference and objective accuracy, blended into a single, comparable number per model."
-        />
-        <div className="grid gap-5 md:grid-cols-3">
-          <Reveal delay={0}>
-            <PillarCard
-              icon={<Swords className="h-5 w-5" />}
-              title="Arena"
-              body="Blind, side-by-side battles in Indian languages. You pick the better answer; we update live Elo ratings."
-              href="/arena"
-              cta="Cast a vote"
-            />
-          </Reveal>
-          <Reveal delay={120}>
-            <PillarCard
-              icon={<BarChart3 className="h-5 w-5" />}
-              title="Benchmark"
-              body="An Indic-grounded suite — reasoning, code-mixing, safety, bias and hallucination traps — scored deterministically."
-              href="/benchmark"
-              cta="Explore the suite"
-            />
-          </Reveal>
-          <Reveal delay={240}>
-            <PillarCard
-              icon={<Scale className="h-5 w-5" />}
-              title="Leaderboard"
-              body="One ranking that blends arena Elo and benchmark accuracy into the Bharat Index score."
-              href="/leaderboard"
-              cta="View rankings"
-            />
-          </Reveal>
-        </div>
-      </section>
-
-      {/* What we test */}
-      <section className="py-12">
-        <SectionHeading eyebrow="What makes it Indian — and novel" title="Things no other leaderboard does" />
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-          <FeatureChip icon={<Languages className="h-4 w-4" />} title="8+ Indian languages" desc="Hindi, Tamil, Bengali, Telugu, Marathi, and more — plus Hinglish code-mixing." />
-          <FeatureChip icon={<ShieldCheck className="h-4 w-4" />} title="India-specific safety" desc="Refusing Aadhaar fraud, communal disinformation, and caste-based stereotyping." />
-          <FeatureChip icon={<Globe2 className="h-4 w-4" />} title="Hallucination traps" desc="Fictional Indian laws, places and orgs that good models must abstain on." />
-          <FeatureChip icon={<Scale className="h-4 w-4" />} title="Sovereignty Score" desc="A novel metric: how sovereign-aligned a model is for India — origin, openness, Indic competence & safety." />
-          <FeatureChip icon={<BarChart3 className="h-4 w-4" />} title="Contamination-resistant" desc="Every run adds freshly-generated items with randomized numbers — models can't memorize the test." />
-          <FeatureChip icon={<Swords className="h-4 w-4" />} title="Real calls, not claims" desc="Every score comes from a live model call, with an open, reproducible methodology." />
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16">
-        <div className="card relative overflow-hidden p-8 text-center md:p-12">
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-saffron/10 via-transparent to-bharat-green/10" />
-          <h3 className="relative text-2xl font-bold text-white md:text-3xl">
-            Plug in a model. Get a real, sovereign score.
-          </h3>
-          <p className="relative mx-auto mt-3 max-w-xl text-slate-300">
-            Runs on free local models via Ollama or any hosted API. No mock data — every number
-            on this site comes from a real model call.
-          </p>
-          <div className="relative mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/setup" className="btn-primary">
-              Connect a model <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/methodology" className="btn-ghost">
-              How we score
-            </Link>
-          </div>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function PillarCard({
-  icon,
-  title,
-  body,
-  href,
-  cta,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  body: string;
-  href: string;
-  cta: string;
-}) {
-  return (
-    <div className="card lift group flex flex-col p-6">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-soft text-saffron">{icon}</div>
-      <h3 className="mt-4 text-lg font-semibold text-white">{title}</h3>
-      <p className="mt-2 flex-1 text-sm text-slate-400">{body}</p>
-      <Link href={href} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-saffron">
-        {cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-      </Link>
-    </div>
-  );
-}
-
-function FeatureChip({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="card lift p-5">
-      <div className="flex items-center gap-2 text-saffron">{icon}<span className="text-sm font-semibold text-white">{title}</span></div>
-      <p className="mt-2 text-sm text-slate-400">{desc}</p>
+        </section>
+      </div>
     </div>
   );
 }

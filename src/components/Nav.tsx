@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/arena", label: "Arena" },
   { href: "/benchmark", label: "Benchmark" },
   { href: "/agents", label: "Agents" },
+  { href: "/docs", label: "Docs" },
   { href: "/methodology", label: "Methodology" },
   { href: "/about", label: "Mission" },
 ];

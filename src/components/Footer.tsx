@@ -20,6 +20,7 @@ export function Footer() {
           <Link href="/leaderboard" className="link-muted">Leaderboard</Link>
           <Link href="/arena" className="link-muted">Arena</Link>
           <Link href="/benchmark" className="link-muted">Benchmark</Link>
+          <Link href="/docs" className="link-muted">Docs</Link>
           <Link href="/methodology" className="link-muted">Methodology</Link>
           <Link href="/about" className="link-muted">Mission</Link>
         </div>
