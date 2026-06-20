@@ -14,7 +14,6 @@ const NAV = [
   ["integrations", "Agno / LangChain / LangGraph"],
   ["api", "API reference"],
   ["metrics", "Metrics"],
-  ["data", "Data layer"],
 ];
 
 const SDK_PY = `# sdk/python/atlas_eval.py  (stdlib only)
@@ -61,8 +60,6 @@ const ENV = `# .env (or .env.local)
 OLLAMA_BASE_URL=http://localhost:11434     # free, local, no key
 OPENROUTER_API_KEY=...                      # or a free hosted tier
 SARVAM_API_KEY=...                          # Indian sovereign model
-# Persistence (optional — falls back to a JSON file):
-MONGODB_URI=mongodb+srv://...
 # Local performance:
 GEN_TIMEOUT_MS=180000
 BENCH_CONCURRENCY=2`;
@@ -98,7 +95,7 @@ python langgraph_agent.py        # :4701/act
 python agno_agent.py             # :4702/act`;
 
 const APIS: [string, string, string][] = [
-  ["GET", "/api/health", "Service + live MongoDB connection status"],
+  ["GET", "/api/health", "Service status"],
   ["GET", "/api/models", "Model registry + routable status"],
   ["GET", "/api/providers", "Configured providers"],
   ["GET", "/api/stats", "Counts: models, items, votes, runs"],
@@ -156,7 +153,7 @@ export default function DocsPage() {
 
           <Section id="quickstart" title="Quick start">
             <CodeBlock code={QUICK} />
-            <p className="mt-3">Configure providers and (optionally) MongoDB:</p>
+            <p className="mt-3">Configure providers:</p>
             <CodeBlock code={ENV} lang="env" />
           </Section>
 
@@ -165,8 +162,8 @@ export default function DocsPage() {
             <CodeBlock code={RUN_MODEL} />
             <p className="mt-3 text-sm text-slate-600">
               Returns a run with <code>overall ± stderr</code>, per-category and per-locale (Indic vs
-              Global) breakdowns, plus contamination-resistant generated items. Results persist to MongoDB
-              and surface on the <Link href="/leaderboard" className="text-bharat-blue">leaderboard</Link>.
+              Global) breakdowns, plus contamination-resistant generated items. Results persist and
+              surface on the <Link href="/leaderboard" className="text-bharat-blue">leaderboard</Link>.
             </p>
           </Section>
 
@@ -256,13 +253,6 @@ export default function DocsPage() {
             <p className="mt-3 text-sm text-slate-600">Definitions and formulas: <code>src/lib/eval/metrics.ts</code> and <code>PAPER.md</code>.</p>
           </Section>
 
-          <Section id="data" title="Data layer">
-            <p className="text-sm text-slate-600">
-              Set <code>MONGODB_URI</code> (local or Atlas) and all votes / ratings / runs persist to
-              MongoDB via Mongoose; unset, it falls back to a zero-config JSON file. The store API is
-              async so the backends are interchangeable.
-            </p>
-          </Section>
         </div>
       </div>
     </div>

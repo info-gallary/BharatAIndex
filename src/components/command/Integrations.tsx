@@ -72,7 +72,7 @@ export function Integrations() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <DevChip icon={<Terminal className="h-4 w-4" />} title="REST API" desc="Run benchmarks, agents, read the leaderboard & certificates over HTTP/JSON." />
         <DevChip icon={<Award className="h-4 w-4" />} title="Verifiable certs" desc="Deterministic, recomputable rating certificates per model & agent." />
-        <DevChip icon={<Database className="h-4 w-4" />} title="MongoDB" desc="Runs persist; bring your own Atlas cluster via MONGODB_URI." />
+        <DevChip icon={<Database className="h-4 w-4" />} title="Reproducible" desc="Every score is persisted and recomputable from open methodology." />
         <DevChip icon={<Github className="h-4 w-4" />} title="MIT open-source" desc="Self-host, extend the suite, add providers, contribute items." />
       </div>
 

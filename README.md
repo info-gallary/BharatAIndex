@@ -140,8 +140,7 @@ src/
     labels.ts              category/language/kind display maps
     db/
       models.ts            the model registry (pure config)
-      mongoose.ts          MongoDB connection + Mongoose models
-      store.ts             async store — MongoDB when MONGODB_URI is set, else JSON file
+      store.ts             async store — pluggable persistence with a zero-config fallback
     providers/             real adapters: ollama, openai-compatible, gemini, anthropic + registry
     benchmark/
       dataset.ts           Bharat Benchmark v0.1 items (+ answer keys, server-only)
@@ -150,10 +149,9 @@ src/
     arena/prompts.ts       open-ended battle prompts
 ```
 
-**Data layer = MongoDB (with a zero-config fallback).** Set `MONGODB_URI` (local `mongod` or
-MongoDB Atlas) and all votes / ratings / benchmark + agent runs persist to MongoDB via Mongoose.
-Leave it unset and the store transparently falls back to a single JSON file — handy for local dev.
-The store API is async, so the two backends are interchangeable.
+**Data layer — pluggable persistence.** Votes / ratings / benchmark + agent runs persist through an
+async store with a zero-config fallback for local dev; an optional database backend can be enabled
+via env. The store API is async, so backends are interchangeable.
 
 ---
 
@@ -164,14 +162,13 @@ The store API is async, so the two backends are interchangeable.
   ```bash
   docker build -t bharat-ai-index .
   docker run -p 3000:3000 \
-    -e MONGODB_URI="mongodb+srv://..." \
     -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
     bharat-ai-index
   ```
 
 - **Bare Node / VPS:** `npm run build && npm run start` behind a reverse proxy.
-- **Vercel / serverless:** set `MONGODB_URI` (Atlas) + provider keys as env vars and deploy as a
-  standard Next.js app — MongoDB handles persistence, so the ephemeral filesystem is a non-issue.
+- **Vercel / serverless:** set provider keys as env vars and enable a database backend so the
+  ephemeral filesystem is a non-issue, then deploy as a standard Next.js app.
 
 ```bash
 npm run build      # type-checks, lints, and compiles all routes

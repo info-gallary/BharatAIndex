@@ -13,7 +13,7 @@ Initial public release.
   leaderboard; **Elo / Bradley–Terry** arena with bootstrap CIs.
 - **Atlas Agent Arena** — sandboxed agentic tasks; **bring-your-own-agent** over HTTP.
 - Multidimensional metrics: **CLCS**, **CMRS**, paired safety, **Sovereign Utility**.
-- **MongoDB** persistence (Atlas) with a zero-config JSON fallback; REST API; MIT; CI.
+- Persistent storage with a zero-config fallback; REST API; MIT; CI.
 
 ### SDK (`atlas-eval`, Python + JS)
 - `evaluate_agent` / `evaluateAgent` — benchmark your agent in a few lines.

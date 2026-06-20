@@ -113,7 +113,7 @@ export default function Home() {
             <h3 className="text-2xl font-bold text-slate-900">Plug in a model or an agent. Get a real rating.</h3>
             <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
               Runs on free local models via Ollama or any hosted API. Every number comes from a real
-              call — persisted to MongoDB, reproducible from open methodology.
+              call — persisted and reproducible from open methodology.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link href="/leaderboard" className="inline-flex items-center gap-2 rounded-lg bg-bharat-blue px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
