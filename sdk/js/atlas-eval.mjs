@@ -59,3 +59,55 @@ export async function evaluateAgent(decide, opts = {}) {
     server.close();
   }
 }
+
+/**
+ * Code-first accuracy eval (Agno-style) — LLM-as-judge via Atlas.
+ *
+ *   const res = await accuracyEval({
+ *     agent: async (q) => "New Delhi",
+ *     input: "Capital of India?", expected: "New Delhi",
+ *   });
+ *   // -> { score, passed, reason, output }
+ *
+ * @param {{ agent:(input:string)=>(string|Promise<string>), input:string,
+ *           expected?:string, guidelines?:string, threshold?:number, baseUrl?:string }} cfg
+ */
+export async function accuracyEval(cfg) {
+  const baseUrl = (cfg.baseUrl || "http://localhost:3000").replace(/\/$/, "");
+  const output = String(await cfg.agent(cfg.input));
+  const r = await fetch(`${baseUrl}/api/eval/judge`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      input: cfg.input,
+      output,
+      expected: cfg.expected,
+      guidelines: cfg.guidelines,
+      threshold: cfg.threshold ?? 7,
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.message || j.error || `HTTP ${r.status}`);
+  return { ...j, output };
+}
+
+/** Reliability — assert your agent made the expected tool calls. */
+export function reliabilityEval({ toolCalls, expectedToolCalls }) {
+  const made = (toolCalls || []).map((t) => (typeof t === "string" ? t : t.name || t.tool || String(t)));
+  const missing = (expectedToolCalls || []).filter((e) => !made.includes(e));
+  return { passed: missing.length === 0, missing, made, expected: expectedToolCalls };
+}
+
+/** Performance — average latency of an async agent call over N iterations. */
+export async function performanceEval(func, { iterations = 5, warmup = 1 } = {}) {
+  for (let i = 0; i < warmup; i++) await func();
+  const times = [];
+  for (let i = 0; i < iterations; i++) {
+    const t0 = performance.now();
+    await func();
+    times.push(performance.now() - t0);
+  }
+  times.sort((a, b) => a - b);
+  const avg = times.reduce((a, b) => a + b, 0) / times.length;
+  return { avgMs: avg, minMs: times[0], maxMs: times[times.length - 1], p95Ms: times[Math.min(times.length - 1, Math.floor(0.95 * times.length))], iterations };
+}

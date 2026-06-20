@@ -43,6 +43,26 @@ const report = await evaluateAgent(async (ctx) => {
 console.log(report.agenticScore, report.results);
 ```
 
+## Code-first evals (accuracy · performance · reliability)
+
+Prefer writing evals inline against your agent (like Agno's eval suite)? Three classes:
+
+```python
+from atlas_eval import AccuracyEval, PerformanceEval, ReliabilityEval
+
+# Accuracy — LLM-as-judge (via Atlas) vs an expected answer
+AccuracyEval(agent=my_agent, input="Capital of India?", expected_output="New Delhi").run(print_results=True)
+
+# Performance — latency over N iterations
+PerformanceEval(func=lambda: my_agent("ping"), num_iterations=5).run(print_results=True)
+
+# Reliability — assert the agent made the expected tool calls
+ReliabilityEval(tool_calls=["search", "finish"], expected_tool_calls=["search"]).run(print_results=True)
+```
+
+JS equivalents: `accuracyEval`, `performanceEval`, `reliabilityEval` in `sdk/js/atlas-eval.mjs`.
+Accuracy needs a judge model configured on the Atlas instance. Runnable: `sdk/python/example_evals.py`.
+
 ## The contract
 
 Each step, Atlas calls your function with:

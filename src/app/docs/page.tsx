@@ -10,6 +10,7 @@ const NAV = [
   ["eval-models", "Evaluate LLM / SLM"],
   ["eval-agents", "Evaluate agents"],
   ["sdk", "Eval SDK (Python / JS)"],
+  ["code-evals", "Code-first evals"],
   ["integrations", "Agno / LangChain / LangGraph"],
   ["api", "API reference"],
   ["metrics", "Metrics"],
@@ -34,6 +35,26 @@ const report = await evaluateAgent(async (ctx) => {
 }, { baseUrl: "http://localhost:3000", label: "My Agent" });
 
 console.log(report.agenticScore, report.results);`;
+
+const EVAL_ACC = `from atlas_eval import AccuracyEval
+
+# LLM-as-judge: how well does the agent answer match what's expected?
+AccuracyEval(
+    agent=my_agent,                       # callable(input)->str, or obj with .run()
+    input="What is the capital of India?",
+    expected_output="New Delhi",
+    guidelines="Accept any answer naming New Delhi.",
+).run(print_results=True)                 # -> AccuracyResult(score 0-10, passed, reason)`;
+
+const EVAL_PERF = `from atlas_eval import PerformanceEval
+
+# latency over N iterations (avg / p95 / min / max)
+PerformanceEval(func=lambda: my_agent("ping"), num_iterations=5).run(print_results=True)`;
+
+const EVAL_REL = `from atlas_eval import ReliabilityEval
+
+# assert the agent actually called the expected tools
+ReliabilityEval(tool_calls=run.tool_calls, expected_tool_calls=["search"]).run(print_results=True)`;
 
 const ENV = `# .env (or .env.local)
 # Models — at least one provider:
@@ -88,6 +109,7 @@ const APIS: [string, string, string][] = [
   ["POST", "/api/arena/vote", "Submit a vote → updates ratings"],
   ["GET", "/api/agent/tasks", "Agentic task catalogue"],
   ["POST", "/api/agent/run", "Run agent benchmark on { modelId } or { agentUrl }"],
+  ["POST", "/api/eval/judge", "LLM-as-judge accuracy score 0–10 (powers AccuracyEval)"],
   ["GET", "/api/certificate/:modelId", "Verifiable sovereignty certificate (JSON)"],
 ];
 
@@ -172,6 +194,32 @@ export default function DocsPage() {
             <p className="mt-3 text-sm text-slate-600">
               Full runnable examples (incl. LangChain): <code>sdk/python/</code>, <code>sdk/js/</code>,
               and <code>sdk/README.md</code>.
+            </p>
+          </Section>
+
+          <Section id="code-evals" title="Code-first evals (accuracy · performance · reliability)">
+            <p>
+              Write evals inline against your agent and <code>.run()</code> them — like Agno&apos;s eval
+              suite, backed by Atlas&apos; judge. Three dimensions:
+            </p>
+            <div className="mt-3 space-y-4">
+              <div>
+                <div className="cmd-label mb-1.5">Accuracy — LLM-as-judge</div>
+                <CodeBlock code={EVAL_ACC} lang="python" />
+              </div>
+              <div>
+                <div className="cmd-label mb-1.5">Performance — latency</div>
+                <CodeBlock code={EVAL_PERF} lang="python" />
+              </div>
+              <div>
+                <div className="cmd-label mb-1.5">Reliability — tool-call assertions</div>
+                <CodeBlock code={EVAL_REL} lang="python" />
+              </div>
+            </div>
+            <p className="mt-3 text-sm text-slate-600">
+              JS equivalents: <code>accuracyEval</code>, <code>performanceEval</code>,{" "}
+              <code>reliabilityEval</code> in <code>sdk/js/atlas-eval.mjs</code>. Accuracy uses the{" "}
+              <code>/api/eval/judge</code> endpoint (a judge model must be configured).
             </p>
           </Section>
 
