@@ -38,7 +38,7 @@ export function Integrations() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <span className="racing-edge h-6 w-1.5 rounded" />
-        <h2 className="font-mono text-xl font-bold tracking-tight text-slate-900">DEVELOPERS // INTEGRATIONS</h2>
+        <h2 className="text-xl font-bold tracking-tight text-slate-900">DEVELOPERS // INTEGRATIONS</h2>
       </div>
       <p className="max-w-2xl text-sm text-slate-600">
         One API to evaluate <b>every model</b> (LLM / SLM) and <b>every agent</b>. Open methodology,
@@ -70,10 +70,10 @@ export function Integrations() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/docs" className="inline-flex items-center gap-2 rounded-lg bg-bharat-blue px-4 py-2.5 font-mono text-sm font-semibold text-white transition hover:bg-blue-700">
+        <Link href="/docs" className="inline-flex items-center gap-2 rounded-lg bg-bharat-blue px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
           <BookOpen className="h-4 w-4" /> READ THE DOCS
         </Link>
-        <Link href="/agents" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-mono text-sm font-semibold text-slate-800 transition hover:border-bharat-blue">
+        <Link href="/agents" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-bharat-blue">
           OPEN AGENT ARENA
         </Link>
       </div>
@@ -93,7 +93,7 @@ function Example({ label, code, lang }: { label: string; code: string; lang?: st
 function DevChip({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="cmd-card p-4">
-      <div className="flex items-center gap-2 text-bharat-blue">{icon}<span className="font-mono text-sm font-semibold text-slate-900">{title}</span></div>
+      <div className="flex items-center gap-2 text-bharat-blue">{icon}<span className="text-sm font-semibold text-slate-900">{title}</span></div>
       <p className="mt-1.5 text-xs text-slate-500">{desc}</p>
     </div>
   );
@@ -105,7 +105,7 @@ function FwCard({ icon, name, file }: { icon: React.ReactNode; name: string; fil
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-bharat-blue">{icon}</span>
         <div>
-          <div className="font-mono text-sm font-bold text-slate-900">{name}</div>
+          <div className="text-sm font-bold text-slate-900">{name}</div>
           <div className="font-mono text-[10px] text-slate-400">{file}</div>
         </div>
       </div>

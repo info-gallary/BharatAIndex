@@ -22,7 +22,7 @@ export default function Home() {
         <section className="mt-16">
           <div className="mb-5 flex items-center gap-3">
             <span className="racing-edge h-6 w-1.5 rounded" />
-            <h2 className="font-mono text-xl font-bold tracking-tight text-slate-900">WHAT WE MEASURE // FIVE DIMENSIONS</h2>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900">WHAT WE MEASURE // FIVE DIMENSIONS</h2>
           </div>
           <p className="mb-6 max-w-2xl text-sm text-slate-600">
             Not another capability leaderboard. A deployment-conditions framework: whether a model stays
@@ -38,7 +38,7 @@ export default function Home() {
                   )}
                 </div>
                 <div className="cmd-label mt-3">DIM_{d.key}</div>
-                <h3 className="mt-1 font-mono text-[15px] font-bold text-slate-900">{d.title}</h3>
+                <h3 className="mt-1 text-[15px] font-bold text-slate-900">{d.title}</h3>
                 <p className="mt-1.5 text-xs text-slate-500">{d.desc}</p>
               </div>
             ))}
@@ -55,16 +55,16 @@ export default function Home() {
           <div className="cmd-card relative overflow-hidden p-8 text-center md:p-12">
             <div className="racing-stripes absolute left-0 top-0 h-1.5 w-full opacity-30" />
             <Sparkles className="mx-auto h-7 w-7 text-bharat-blue" />
-            <h3 className="mt-3 font-mono text-2xl font-bold text-slate-900">Plug in a model or an agent. Get a real, sovereign rating.</h3>
+            <h3 className="mt-3 text-2xl font-bold text-slate-900">Plug in a model or an agent. Get a real, sovereign rating.</h3>
             <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
               Runs on free local models via Ollama or any hosted API. Every number comes from a real call —
               persisted to MongoDB, reproducible from open methodology.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link href="/leaderboard" className="inline-flex items-center gap-2 rounded-lg bg-bharat-blue px-5 py-2.5 font-mono text-sm font-semibold text-white transition hover:bg-blue-700">
+              <Link href="/leaderboard" className="inline-flex items-center gap-2 rounded-lg bg-bharat-blue px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
                 SEE THE RATINGS <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/docs" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-mono text-sm font-semibold text-slate-800 transition hover:border-bharat-blue">
+              <Link href="/docs" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition hover:border-bharat-blue">
                 DOCS & API
               </Link>
             </div>

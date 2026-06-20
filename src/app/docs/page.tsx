@@ -80,7 +80,7 @@ export default function DocsPage() {
             <div className="cmd-label mb-3">DOCUMENTATION</div>
             <nav className="space-y-1">
               {NAV.map(([id, label]) => (
-                <a key={id} href={`#${id}`} className="block rounded px-2 py-1.5 font-mono text-[13px] text-slate-600 hover:bg-white hover:text-bharat-blue">
+                <a key={id} href={`#${id}`} className="block rounded px-2 py-1.5 text-[13px] text-slate-600 hover:bg-white hover:text-bharat-blue">
                   {label}
                 </a>
               ))}
@@ -92,7 +92,7 @@ export default function DocsPage() {
           <header>
             <div className="flex items-center gap-3">
               <span className="racing-edge h-7 w-1.5 rounded" />
-              <h1 className="font-mono text-3xl font-bold text-slate-900">Docs &amp; API</h1>
+              <h1 className="text-3xl font-bold text-slate-900">Docs &amp; API</h1>
             </div>
             <p className="mt-3 text-slate-600">
               One system to evaluate <b>every model</b> (LLM / SLM) and <b>every agent</b> for Indian
@@ -147,7 +147,7 @@ export default function DocsPage() {
             <div className="cmd-card overflow-hidden">
               {APIS.map(([m, path, desc]) => (
                 <div key={path} className="grid grid-cols-[3.5rem_1fr] items-start gap-3 border-b border-slate-100 px-4 py-3 last:border-0 md:grid-cols-[3.5rem_14rem_1fr]">
-                  <span className={`font-mono text-[11px] font-bold ${m === "GET" ? "text-emerald-600" : "text-bharat-blue"}`}>{m}</span>
+                  <span className={`text-[11px] font-bold ${m === "GET" ? "text-emerald-600" : "text-bharat-blue"}`}>{m}</span>
                   <code className="font-mono text-[13px] text-slate-800">{path}</code>
                   <span className="text-sm text-slate-500">{desc}</span>
                 </div>
@@ -182,7 +182,7 @@ export default function DocsPage() {
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <h2 className="mb-3 font-mono text-xl font-bold text-slate-900">{title}</h2>
+      <h2 className="mb-3 text-xl font-bold text-slate-900">{title}</h2>
       <div className="space-y-2 text-slate-700">{children}</div>
     </section>
   );

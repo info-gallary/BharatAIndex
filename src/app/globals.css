@@ -217,13 +217,13 @@ body {
 }
 
 .cmd-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   text-transform: uppercase;
   letter-spacing: 0.14em;
   font-size: 10px;
+  font-weight: 600;
   color: #64748b;
 }
-.mono { font-family: var(--font-mono); }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -232,9 +232,10 @@ body {
   border: 1px solid #d4dbe6;
   background: #f1f5fb;
   padding: 2px 8px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: #334155;
 }
 

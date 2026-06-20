@@ -26,7 +26,7 @@ export function CodeBlock({ code, lang = "bash" }: { code: string; lang?: string
           {copied ? "copied" : "copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-[12.5px] leading-relaxed text-slate-200">
+      <pre className="font-mono overflow-x-auto p-4 text-[12.5px] leading-relaxed text-slate-200">
         <code>{code}</code>
       </pre>
     </div>

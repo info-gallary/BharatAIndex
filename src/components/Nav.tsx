@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { Activity } from "lucide-react";
 
 const LINKS = [
   { href: "/leaderboard", label: "Leaderboard" },
@@ -21,9 +20,8 @@ export function Nav() {
     <header className="sticky top-0 z-40 border-b border-ink-line/70 bg-ink/70 backdrop-blur-xl">
       <nav className="container-x flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-saffron to-bharat-green">
-            <Activity className="h-4 w-4 text-ink" strokeWidth={2.5} />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="Atlas AI Labs" className="h-8 w-8 rounded-lg" />
           <span className="text-[15px] font-bold tracking-tight text-white">
             Bharat<span className="text-saffron"> AI</span> Index
           </span>
